@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>My Profile | LandLink</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      :focus-visible {
+        outline: 2px solid #1f2937;
+        outline-offset: 2px;
+      }
+      body {
+        margin: 0;
+        background: #fafafa;
+        color: #1f2937;
+        font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", Roboto, sans-serif;
+        font-size: 13px;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      .shell {
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 32px 16px 48px;
+      }
+      .page-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: #1f2937;
+        letter-spacing: -0.01em;
+        margin-bottom: 24px;
+      }
+      .cards {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+      }
+      .hidden {
+        display: none !important;
+      }
+
+      /* Card 1: profile header */
+      .card-head {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .avatar {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        border: 1px solid #e5e7eb;
+        background: #f3f4f6;
+        flex: none;
+        display: block;
+      }
+      .card-info {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .name {
+        font-size: 18px;
+        font-weight: 600;
+        color: #1f2937;
+      }
+      .role {
+        font-size: 12px;
+        font-weight: 500;
+        color: #374151;
+      }
+      .location {
+        font-size: 12px;
+        color: #9ca3af;
+      }
+      .card-actions {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      /* Edit pill button */
+      .btn-edit {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 6px 14px;
+        border: 1px solid #d1d5db;
+        border-radius: 999px;
+        background: #fff;
+        color: #6b7280;
+        font-size: 12px;
+        font-weight: 500;
+        font-family: inherit;
+        line-height: 1;
+        cursor: pointer;
+      }
+      .btn-edit svg {
+        width: 14px;
+        height: 14px;
+        display: block;
+        fill: currentColor;
+      }
+      .btn-edit:hover {
+        border-color: #9ca3af;
+        color: #374151;
+      }
+
+      /* Cards 2 & 3 header row */
+      .card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+      .card-title {
+        font-size: 15px;
+        font-weight: 600;
+        color: #1f2937;
+      }
+
+      /* Fields grid */
+      .fields {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 24px 20px;
+      }
+      .field {
+        min-width: 0;
+      }
+      .field-full {
+        grid-column: 1 / -1;
+      }
+      .field-label {
+        font-size: 12px;
+        font-weight: 400;
+        color: #9ca3af;
+        margin-bottom: 6px;
+      }
+      .field-value {
+        font-size: 13px;
+        font-weight: 500;
+        color: #111827;
+        overflow-wrap: anywhere;
+      }
+
+      /* Edit inputs */
+      .field-input {
+        width: 100%;
+        min-width: 0;
+        padding: 7px 10px;
+        font-size: 13px;
+        font-family: inherit;
+        color: #111827;
+        background: #fff;
+        border: 1px solid #9ca3af;
+        border-radius: 8px;
+      }
+      .field-input:focus {
+        border-color: #1f2937;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(31, 41, 55, 0.12);
+      }
+      .field-textarea {
+        width: 100%;
+        min-width: 0;
+        padding: 7px 10px;
+        font-size: 13px;
+        font-family: inherit;
+        color: #111827;
+        background: #fff;
+        border: 1px solid #9ca3af;
+        border-radius: 8px;
+        resize: vertical;
+        min-height: 72px;
+        display: block;
+      }
+      .field-textarea:focus {
+        border-color: #1f2937;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(31, 41, 55, 0.12);
+      }
+
+      .edit-actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 8px;
+      }
+
+      .btn-save {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 14px;
+        border: 1px solid #1f2937;
+        border-radius: 8px;
+        background: #1f2937;
+        color: #fff;
+        font-size: 12px;
+        font-weight: 500;
+        font-family: inherit;
+        cursor: pointer;
+      }
+      .btn-save:hover {
+        background: #111827;
+        border-color: #111827;
+      }
+      .btn-cancel {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 14px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        background: #fff;
+        color: #374151;
+        font-size: 12px;
+        font-weight: 500;
+        font-family: inherit;
+        cursor: pointer;
+      }
+      .btn-cancel:hover {
+        border-color: #9ca3af;
+        background: #f3f4f6;
+      }
+
+      @media (max-width: 640px) {
+        .fields {
+          grid-template-columns: 1fr;
+        }
+        .shell {
+          padding: 24px 16px 32px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <h1 class="page-title">My Profile</h1>
+
+      <div class="cards">
+        <!-- Card 1: Profile header -->
+        <article class="card" data-card="profile">
+          <div class="card-head">
+            <svg
+              class="avatar"
+              viewBox="0 0 72 72"
+              aria-label="Avatar"
+              role="img"
+            >
+              <rect width="72" height="72" rx="36" fill="#e5e7eb" />
+              <circle cx="36" cy="36" r="18" fill="#d1d5db" />
+              <text
+                x="36"
+                y="47"
+                text-anchor="middle"
+                fill="#9ca3af"
+                font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+                font-weight="600"
+                font-size="20"
+              >
+                MR
+              </text>
+            </svg>
+            <div class="card-info">
+              <p class="name" data-value="name">Michael Rodriguez</p>
+              <p class="role" data-value="role">Product Designer</p>
+              <p class="location" data-value="location">
+                Los Angeles, California, USA
+              </p>
+              <div class="card-info-edit hidden">
+                <input
+                  type="text"
+                  class="field-input"
+                  data-value="name"
+                  id="edit-name"
+                />
+                <input
+                  type="text"
+                  class="field-input"
+                  data-value="role"
+                  id="edit-role"
+                />
+                <input
+                  type="text"
+                  class="field-input"
+                  data-value="location"
+                  id="edit-location"
+                />
+              </div>
+            </div>
+            <div class="card-actions">
+              <button
+                type="button"
+                class="btn-edit"
+                data-btn-edit
+                data-card="profile"
+              >
+                Edit
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83c.39-.39.39-1.02 0-1.41z" />
+                </svg>
+              </button>
+              <div class="edit-actions hidden">
+                <button type="button" class="btn-save" data-btn-save data-card="profile">
+                  Save changes
+                </button>
+                <button type="button" class="btn-cancel" data-btn-cancel data-card="profile">
+                  Cancel
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 2: Personal information -->
+        <article class="card" data-card="personal">
+          <div class="card-header">
+            <h2 class="card-title">Personal information</h2>
+            <div class="card-actions">
+              <button
+                type="button"
+                class="btn-edit"
+                data-btn-edit
+                data-card="personal"
+              >
+                Edit
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83c.39-.39.39-1.02 0-1.41z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="card-read">
+            <div class="fields">
+              <div class="field">
+                <label class="field-label" for="read-first-name">First Name</label>
+                <span class="field-value" data-value="firstName">Michael</span>
+              </div>
+              <div class="field">
+                <label class="field-label" for="read-last-name">Last Name</label>
+                <span class="field-value" data-value="lastName">Rodriguez</span>
+              </div>
+              <div class="field">
+                <label class="field-label" for="read-email">Email address</label>
+                <span class="field-value" data-value="email">Rodriguez@gmail.com</span>
+              </div>
+              <div class="field">
+                <label class="field-label" for="read-phone">Phone</label>
+                <span class="field-value" data-value="phone">(213) 555-1234</span>
+              </div>
+              <div class="field field-full">
+                <label class="field-label" for="read-bio">Bio</label>
+                <span class="field-value" data-value="bio">Product Designer</span>
+              </div>
+            </div>
+          </div>
+          <div class="card-edit hidden">
+            <div class="fields">
+              <div class="field">
+                <label class="field-label" for="edit-first-name">First Name</label>
+                <input
+                  type="text"
+                  class="field-input"
+                  data-value="firstName"
+                  id="edit-first-name"
+                />
+              </div>
+              <div class="field">
+                <label class="field-label" for="edit-last-name">Last Name</label>
+                <input
+                  type="text"
+                  class="field-input"
+                  data-value="lastName"
+                  id="edit-last-name"
+                />
+              </div>
+              <div class="field">
+                <label class="field-label" for="edit-email">Email address</label>
+                <input
+                  type="email"
+                  class="field-input"
+                  data-value="email"
+                  id="edit-email"
+                />
+              </div>
+              <div class="field">
+                <label class="field-label" for="edit-phone">Phone</label>
+                <input
+                  type="tel"
+                  class="field-input"
+                  data-value="phone"
+                  id="edit-phone"
+                />
+              </div>
+              <div class="field field-full">
+                <label class="field-label" for="edit-bio">Bio</label>
+                <textarea class="field-textarea" data-value="bio" id="edit-bio"></textarea>
+              </div>
+            </div>
+            <div class="edit-actions">
+              <button type="button" class="btn-save" data-btn-save data-card="personal">
+                Save changes
+              </button>
+              <button type="button" class="btn-cancel" data-btn-cancel data-card="personal">
+                Cancel
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 3: Address -->
+        <article class="card" data-card="address">
+          <div class="card-header">
+            <h2 class="card-title">Address</h2>
+            <div class="card-actions">
+              <button
+                type="button"
+                class="btn-edit"
+                data-btn-edit
+                data-card="address"
+              >
+                Edit
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83c.39-.39.39-1.02 0-1.41z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="card-read">
+            <div class="fields">
+              <div class="field">
+                <label class="field-label" for="read-country">Country</label>
+                <span class="field-value" data-value="country">United States of America</span>
+              </div>
+              <div class="field">
+                <label class="field-label" for="read-city-state">City / State</label>
+                <span class="field-value" data-value="cityState">California, USA</span>
+              </div>
+              <div class="field">
+                <label class="field-label" for="read-postal">Postal Code</label>
+                <span class="field-value" data-value="postal">ERT 62574</span>
+              </div>
+              <div class="field">
+                <label class="field-label" for="read-tax">TAX ID</label>
+                <span class="field-value" data-value="tax">AS56417896</span>
+              </div>
+            </div>
+          </div>
+          <div class="card-edit hidden">
+            <div class="fields">
+              <div class="field">
+                <label class="field-label" for="edit-country">Country</label>
+                <input
+                  type="text"
+                  class="field-input"
+                  data-value="country"
+                  id="edit-country"
+                />
+              </div>
+              <div class="field">
+                <label class="field-label" for="edit-city-state">City / State</label>
+                <input
+                  type="text"
+                  class="field-input"
+                  data-value="cityState"
+                  id="edit-city-state"
+                />
+              </div>
+              <div class="field">
+                <label class="field-label" for="edit-postal">Postal Code</label>
+                <input
+                  type="text"
+                  class="field-input"
+                  data-value="postal"
+                  id="edit-postal"
+                />
+              </div>
+              <div class="field">
+                <label class="field-label" for="edit-tax">TAX ID</label>
+                <input
+                  type="text"
+                  class="field-input"
+                  data-value="tax"
+                  id="edit-tax"
+                />
+              </div>
+            </div>
+            <div class="edit-actions">
+              <button type="button" class="btn-save" data-btn-save data-card="address">
+                Save changes
+              </button>
+              <button type="button" class="btn-cancel" data-btn-cancel data-card="address">
+                Cancel
+              </button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        var data = {
+          profile: {
+            name: "Michael Rodriguez",
+            role: "Product Designer",
+            location: "Los Angeles, California, USA"
+          },
+          personal: {
+            firstName: "Michael",
+            lastName: "Rodriguez",
+            email: "Rodriguez@gmail.com",
+            phone: "(213) 555-1234",
+            bio: "Product Designer"
+          },
+          address: {
+            country: "United States of America",
+            cityState: "California, USA",
+            postal: "ERT 62574",
+            tax: "AS56417896"
+          }
+        };
+        var editing = null;
+
+        function empty(v) {
+          return v == null || String(v).trim() === "" ? "\u2014" : String(v);
+        }
+
+        function render(card) {
+          var el = document.querySelector('[data-card="' + card + '"]');
+          var values = data[card];
+          el.querySelectorAll('[data-value]').forEach(function (node) {
+            if (node.tagName === "INPUT" || node.tagName === "TEXTAREA") {
+              return;
+            }
+            var key = node.getAttribute("data-value");
+            node.textContent = empty(values[key]);
+          });
+        }
+
+        function openEdit(card) {
+          if (editing && editing !== card) {
+            closeEdit(editing);
+          }
+          editing = card;
+          var el = document.querySelector('[data-card="' + card + '"]');
+          var read = el.querySelector(".card-read");
+          var head = el.querySelector(".card-head");
+          var btn = el.querySelector('[data-btn-edit]');
+          var zone = el.querySelector(".card-edit");
+
+          if (read) {
+            read.hidden = true;
+          }
+          if (head) {
+            head.querySelectorAll(".card-info > p").forEach(function (p) {
+              p.hidden = true;
+            });
+            head.querySelector(".card-info-edit").hidden = false;
+            btn.hidden = true;
+            head.querySelector(".edit-actions").hidden = false;
+          }
+          if (zone) {
+            zone.hidden = false;
+            if (btn) {
+              btn.hidden = true;
+            }
+          }
+
+          el.querySelectorAll('.card-edit [data-value]').forEach(function (input) {
+            var key = input.getAttribute("data-value");
+            input.value = valuesOrDefault(card, key);
+          });
+
+          var first = el.querySelector(".card-edit input, .card-edit textarea");
+          if (first) {
+            first.focus();
+          } else {
+            var save = el.querySelector('[data-btn-save]');
+            if (save) {
+              save.focus();
+            }
+          }
+        }
+
+        function valuesOrDefault(card, key) {
+          var v = data[card][key];
+          return v == null ? "" : v;
+        }
+
+        function closeEdit(card) {
+          var el = document.querySelector('[data-card="' + card + '"]');
+          var read = el.querySelector(".card-read");
+          var head = el.querySelector(".card-head");
+          var btn = el.querySelector('[data-btn-edit]');
+          var zone = el.querySelector(".card-edit");
+
+          if (read) {
+            read.hidden = false;
+          }
+          if (head) {
+            head.querySelectorAll(".card-info > p").forEach(function (p) {
+              p.hidden = false;
+            });
+            head.querySelector(".card-info-edit").hidden = true;
+            btn.hidden = false;
+            head.querySelector(".edit-actions").hidden = true;
+          }
+          if (zone) {
+            zone.hidden = true;
+            if (btn) {
+              btn.hidden = false;
+            }
+          }
+          editing = null;
+          render(card);
+        }
+
+        function save(card) {
+          var el = document.querySelector('[data-card="' + card + '"]');
+          el.querySelectorAll('.card-edit [data-value]').forEach(function (input) {
+            var key = input.getAttribute("data-value");
+            data[card][key] = input.value;
+          });
+          closeEdit(card);
+        }
+
+        document.addEventListener("click", function (e) {
+          var btn = e.target.closest("button");
+          if (!btn) {
+            return;
+          }
+          var card = btn.getAttribute("data-card");
+          if (!card) {
+            return;
+          }
+          if (btn.matches('[data-btn-edit]')) {
+            e.preventDefault();
+            openEdit(card);
+          } else if (btn.matches('[data-btn-save]')) {
+            e.preventDefault();
+            save(card);
+          } else if (btn.matches('[data-btn-cancel]')) {
+            e.preventDefault();
+            closeEdit(card);
+          }
+        });
+
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && editing) {
+            closeEdit(editing);
+          }
+        });
+
+        ["profile", "personal", "address"].forEach(render);
+      })();
+    </script>
+  </body>
+</html>

@@ -4,233 +4,3245 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Member Dashboard | LandLink</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="assets/style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css"
+    />
     <style>
-      .dash-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-        gap: 16px;
+      /* ============ Tokens ============ */
+      .dl-app {
+        --green: #1a6b3c;
+        --green-dark: #14562f;
+        --green-soft: #e8f2ec;
+        --bg: #f5f6f5;
+        --card: #ffffff;
+        --line: #e3e8e4;
+        --ink: #14231a;
+        --muted: #5f6f66;
+        --danger: #b42318;
+        --danger-soft: #fdecea;
+        --amber: #9a6700;
+        --amber-soft: #fff4d6;
+        --blue: #1d5fa8;
+        --blue-soft: #e6f0fb;
+        --radius: 14px;
+        --shadow:
+          0 1px 2px rgba(20, 35, 26, 0.04), 0 4px 14px rgba(20, 35, 26, 0.05);
+        --sidebar-w: 290px;
       }
-      .dash-card {
+      body.dl-body {
+        margin: 0;
+        padding: 0;
+        background: #f5f6f5;
+        color: #14231a;
+        font-family:
+          "DM Sans",
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+      }
+      .dl-app,
+      .dl-app *,
+      .dl-app *::before,
+      .dl-app *::after {
+        box-sizing: border-box;
+      }
+      .dl-app {
+        font-family:
+          "DM Sans",
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        color: var(--ink);
+        min-height: 100vh;
+        background: var(--bg);
+      }
+      .dl-app h1,
+      .dl-app h2,
+      .dl-app h3,
+      .dl-app p {
+        margin: 0;
+      }
+      .dl-app :focus-visible {
+        outline: 3px solid rgba(26, 107, 60, 0.45);
+        outline-offset: 2px;
+      }
+      .dl-app [hidden] {
+        display: none !important;
+      }
+
+      /* ============ Sidebar ============ */
+      .dl-sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: var(--sidebar-w);
         background: #fff;
-        border: 1px solid #e3e9e5;
-        border-radius: 16px;
-        padding: 20px;
-        margin: 16px 0;
+        border-right: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+        z-index: 60;
+        transition: transform 0.25s ease;
       }
-      .dash-form {
+      .dl-brand {
+        padding: 22px 20px 18px;
+        border-bottom: 1px solid var(--line);
+      }
+      .dl-logo {
+        display: inline-block;
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--ink);
+        text-decoration: none;
+      }
+      .dl-logo span {
+        color: var(--green);
+      }
+      .dl-brand small {
+        display: block;
+        margin-top: 8px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .dl-user {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 18px 20px;
+        border-bottom: 1px solid var(--line);
+        min-height: 84px;
+      }
+      .dl-avatar {
+        flex: none;
+        width: 49px;
+        height: 49px;
+        border-radius: 14px;
+        background: var(--green-soft);
+        color: var(--green);
+        font-weight: 700;
+        font-size: 17px;
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-        gap: 14px;
+        place-items: center;
       }
-      .dash-form label {
+      .dl-user-text {
+        min-width: 0;
+        display: grid;
+        gap: 2px;
+      }
+      .dl-user-name {
+        font-weight: 600;
+        font-size: 15px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .dl-user-email {
+        font-size: 12.5px;
+        color: var(--muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .dl-nav {
+        flex: 1;
+        padding: 14px 12px;
+        display: grid;
+        align-content: start;
+        gap: 4px;
+        overflow-y: auto;
+      }
+      .dl-nav a {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 13px 14px;
+        border-radius: 12px;
+        color: #2a3a31;
+        font-weight: 500;
+        font-size: 15px;
+        text-decoration: none;
+        transition:
+          background 0.15s,
+          color 0.15s;
+      }
+      .dl-nav a svg {
+        width: 20px;
+        height: 20px;
+        flex: none;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .dl-nav a:hover {
+        background: var(--green-soft);
+        color: var(--green-dark);
+      }
+      .dl-nav a[aria-current="page"] {
+        background: var(--green);
+        color: #fff;
+      }
+      .dl-nav .dl-count {
+        margin-left: auto;
+        min-width: 22px;
+        padding: 1px 7px;
+        border-radius: 999px;
+        background: var(--blue-soft);
+        color: var(--blue);
+        font-size: 12px;
+        font-weight: 700;
+        text-align: center;
+      }
+      .dl-nav a[aria-current="page"] .dl-count {
+        background: rgba(255, 255, 255, 0.22);
+        color: #fff;
+      }
+      .dl-sidebar-foot {
+        padding: 16px;
+        border-top: 1px solid var(--line);
+      }
+      .dl-logout {
+        width: 100%;
+        padding: 14px;
+        border: 0;
+        border-radius: 12px;
+        background: #eaefeb;
+        color: var(--ink);
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.15s;
+      }
+      .dl-logout:hover {
+        background: #dce5de;
+      }
+
+      /* ============ Top bar + content ============ */
+      .dl-main-wrap {
+        margin-left: var(--sidebar-w);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+      .dl-topbar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        height: 72px;
+        padding: 0 28px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: #fff;
+        border-bottom: 1px solid var(--line);
+      }
+      .dl-burger {
+        display: none;
+        width: 42px;
+        height: 42px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: #fff;
+        cursor: pointer;
+        place-items: center;
+      }
+      .dl-burger svg {
+        width: 22px;
+        height: 22px;
+        stroke: var(--ink);
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        fill: none;
+      }
+      .dl-viewsite {
+        margin-left: auto;
+        font-weight: 600;
+        font-size: 14.5px;
+        color: var(--ink);
+        text-decoration: none;
+        padding: 8px 10px;
+        border-radius: 8px;
+      }
+      .dl-viewsite:hover {
+        color: var(--green);
+        background: var(--green-soft);
+      }
+      .dl-content {
+        padding: 32px 32px 56px;
+        max-width: 1240px;
+        width: 100%;
+      }
+      .dl-scrim {
+        display: none;
+      }
+
+      /* ============ Page heading ============ */
+      .dl-eyebrow {
+        font-size: 12.5px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: var(--green);
+        margin-bottom: 8px;
+        display: block;
+      }
+      .dl-title {
+        font-size: 32px !important;
+        line-height: 1.15 !important;
+        font-weight: 700 !important;
+        letter-spacing: -0.02em;
+        color: var(--ink) !important;
+      }
+      .dl-sub {
+        margin-top: 8px !important;
+        color: var(--muted);
+        font-size: 15px;
+      }
+      .dl-head {
+        margin-bottom: 24px;
+      }
+
+      /* ============ Cards ============ */
+      .dl-card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 24px;
+        margin: 0 0 20px;
+      }
+      .dl-card-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+      }
+      .dl-card-head h2 {
+        font-size: 19px !important;
+        font-weight: 700 !important;
+        color: var(--ink) !important;
+        letter-spacing: -0.01em;
+      }
+      .dl-viewall {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--green);
+        text-decoration: none;
+      }
+      .dl-viewall:hover {
+        text-decoration: underline;
+      }
+
+      /* Stats */
+      .dl-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+      .dl-stat {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 18px 20px;
         display: grid;
         gap: 6px;
       }
-      .dash-form input,
-      .dash-form select,
-      .dash-form textarea {
-        width: 100%;
-        padding: 12px;
-        border: 1px solid #d7dfda;
-        border-radius: 9px;
+      .dl-stat > span {
+        font-size: 14px;
+        color: var(--muted);
+        font-weight: 500;
       }
-      .dash-form .wide {
-        grid-column: 1/-1;
+      .dl-stat h2 {
+        font-size: 30px !important;
+        font-weight: 700 !important;
+        line-height: 1;
+        color: var(--ink) !important;
+        letter-spacing: -0.02em;
       }
-      .member-list {
+      .dl-stat.is-approved h2 {
+        color: var(--green) !important;
+      }
+      .dl-stat.is-pending h2 {
+        color: var(--amber) !important;
+      }
+      .dl-stat.is-rejected h2 {
+        color: var(--danger) !important;
+      }
+      .dl-stat.is-new h2 {
+        color: var(--blue) !important;
+      }
+
+      /* Dashboard overview columns */
+      .dl-two {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-        gap: 14px;
+        grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+        gap: 20px;
+        align-items: start;
       }
-      .member-item {
-        border: 1px solid #e1e8e3;
+      .dl-two .dl-card {
+        margin: 0;
+      }
+
+      /* ============ Lists rendered by member.js ============ */
+      .dl-app .member-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 16px;
+      }
+      .dl-two .member-list {
+        grid-template-columns: 1fr;
+      }
+      .dl-app .member-item {
+        background: #fff;
+        border: 1px solid var(--line);
         border-radius: 12px;
         padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+        overflow-wrap: anywhere;
+        transition:
+          box-shadow 0.15s,
+          border-color 0.15s;
       }
-      .member-item img {
+      .dl-app .member-item:hover {
+        border-color: #cfd9d2;
+        box-shadow: 0 4px 16px rgba(20, 35, 26, 0.08);
+      }
+      .dl-app .member-item img {
         width: 100%;
-        height: 150px;
+        height: 160px;
         object-fit: cover;
-        border-radius: 8px;
+        border-radius: 9px;
+        margin-bottom: 6px;
+        background: var(--green-soft);
       }
-      .actions {
+      .dl-app .member-item h3,
+      .dl-app .member-item h4,
+      .dl-app .member-item strong:first-child {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--ink);
+      }
+      .dl-app .member-item p,
+      .dl-app .member-item small {
+        font-size: 13.5px;
+        color: var(--muted);
+        line-height: 1.45;
+      }
+      .dl-app .member-item .actions {
+        margin-top: auto;
+        padding-top: 10px;
         display: flex;
         gap: 8px;
         flex-wrap: wrap;
-        margin-top: 12px;
       }
-      .status-pill {
+      .dl-app .status-pill,
+      .dl-app .member-item .badge {
+        display: inline-block;
+        align-self: flex-start;
         font-size: 12px;
-        padding: 4px 9px;
-        border-radius: 30px;
-        background: #edf4ef;
+        font-weight: 600;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: var(--green-soft);
+        color: var(--green-dark);
+        text-transform: capitalize;
       }
-      .form-extra {
+      .dl-app [data-status="approved"] {
+        background: var(--green-soft);
+        color: var(--green-dark);
+      }
+      .dl-app [data-status="pending"] {
+        background: var(--amber-soft);
+        color: var(--amber);
+      }
+      .dl-app [data-status="rejected"] {
+        background: var(--danger-soft);
+        color: var(--danger);
+      }
+      .dl-app [data-status="new"] {
+        background: var(--blue-soft);
+        color: var(--blue);
+      }
+      .dl-app [data-status="replied"] {
+        background: #edf0ee;
+        color: #44564b;
+      }
+
+      .dl-preview .member-item img {
+        height: 110px;
+      }
+      .dl-preview .member-item {
+        padding: 12px;
+      }
+
+      /* ============ Buttons (also styles buttons member.js renders) ============ */
+      .dl-app .button,
+      .dl-app .member-item button,
+      .dl-app .dash-form button {
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.2;
+        padding: 10px 18px;
+        border-radius: 10px;
+        border: 1px solid var(--green);
+        background: var(--green);
+        color: #fff;
+        cursor: pointer;
+        text-decoration: none;
+        transition:
+          background 0.15s,
+          border-color 0.15s,
+          color 0.15s;
+      }
+      .dl-app .button:hover,
+      .dl-app .member-item button:hover,
+      .dl-app .dash-form button:hover {
+        background: var(--green-dark);
+        border-color: var(--green-dark);
+      }
+      .dl-app .button.secondary,
+      .dl-app .member-item button.secondary,
+      .dl-app .member-item .actions button:not(.dl-danger):not(.dl-primary) {
+        background: #eef2ef;
+        border-color: #eef2ef;
+        color: var(--ink);
+      }
+      .dl-app .button.secondary:hover,
+      .dl-app
+        .member-item
+        .actions
+        button:not(.dl-danger):not(.dl-primary):hover {
+        background: #dfe7e1;
+        border-color: #dfe7e1;
+      }
+      .dl-app .member-item .actions button.dl-primary {
+        background: var(--green);
+        border-color: var(--green);
+        color: #fff;
+      }
+      .dl-app .member-item .actions button.dl-danger,
+      .dl-app .button.dl-danger {
+        background: #fff;
+        border-color: #efc4bf;
+        color: var(--danger);
+      }
+      .dl-app .member-item .actions button.dl-danger:hover {
+        background: var(--danger-soft);
+        border-color: #e6a8a1;
+      }
+
+      /* ============ Form ============ */
+      .dl-app .dash-form {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 16px 18px;
+      }
+      .dl-app .dash-form label {
+        display: grid;
+        gap: 7px;
+        font-size: 13.5px;
+        font-weight: 600;
+        color: #2a3a31;
+        min-width: 0;
+        margin: 0;
+      }
+      .dl-app .dash-form input:not([type="file"]):not([type="hidden"]),
+      .dl-app .dash-form select,
+      .dl-app .dash-form textarea {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        padding: 12px 13px;
+        font: inherit;
+        font-weight: 400;
+        font-size: 14.5px;
+        color: var(--ink);
+        background: #fff;
+        border: 1px solid #d5ddd7;
+        border-radius: 10px;
+        transition:
+          border-color 0.15s,
+          box-shadow 0.15s;
+      }
+      .dl-app .dash-form textarea {
+        resize: vertical;
+        min-height: 110px;
+      }
+      .dl-app .dash-form input:hover,
+      .dl-app .dash-form select:hover,
+      .dl-app .dash-form textarea:hover {
+        border-color: #b9c6bd;
+      }
+      .dl-app .dash-form input:focus,
+      .dl-app .dash-form select:focus,
+      .dl-app .dash-form textarea:focus {
+        outline: none;
+        border-color: var(--green);
+        box-shadow: 0 0 0 3px rgba(26, 107, 60, 0.18);
+      }
+      .dl-app .dash-form .wide {
+        grid-column: 1 / -1;
+      }
+      /* Sale / lease / rent extra fields injected by member.js */
+      .dl-app #extras {
+        min-width: 0;
+      }
+      .dl-app #extras h3,
+      .dl-app #extras h4,
+      .dl-app #extras legend {
+        font-size: 16px;
+        font-weight: 700;
+        margin: 4px 0 12px;
+        color: var(--ink);
+      }
+      .dl-app #extras .form-extra,
+      .dl-app #extras fieldset {
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 16px 18px;
+        border: 0;
+        padding: 0;
+        margin: 0;
+        min-width: 0;
+      }
+      .dl-app #extras label {
+        margin-bottom: 14px;
+      }
+      .dl-app #extras .form-extra[style*="grid"] label,
+      .dl-app #extras fieldset label {
+        margin-bottom: 0;
+      }
+      .dl-app .form-extra {
         display: none;
       }
-      .upload-field {
-        border: 1px dashed #9bb9a6;
+
+      /* Dropzone */
+      .dl-app .dash-form .upload-field {
+        position: relative;
+        border: 2px dashed #9bb9a6;
         background: #f5faf6;
-        padding: 16px;
+        border-radius: 14px;
+        padding: 22px;
+        text-align: center;
+        gap: 10px;
+        transition:
+          border-color 0.15s,
+          background 0.15s;
+      }
+      .dl-app .dash-form .upload-field:hover,
+      .dl-app .dash-form .upload-field.is-drag {
+        border-color: var(--green);
+        background: #edf6f0;
+      }
+      .dl-app .dash-form .upload-field input[type="file"] {
+        width: 100%;
+        padding: 10px;
+        font: inherit;
+        font-size: 13.5px;
+        background: #fff;
+        border: 1px solid #d5ddd7;
+        border-radius: 10px;
+      }
+      .dl-app .upload-field small {
+        color: var(--muted);
+        font-weight: 400;
+      }
+      .dl-app .dl-photo-preview {
+        display: none;
+        width: 100%;
+        max-height: 240px;
+        object-fit: cover;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+      }
+      .dl-app .dl-photo-preview.show {
+        display: block;
+      }
+      .dl-app .actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .dl-app .inline-status {
+        font-size: 14px;
+        color: var(--muted);
+        min-height: 1em;
+      }
+      .dl-app .notice {
+        margin-top: 18px;
+        padding: 14px 16px;
+        background: #f1f6f2;
+        border: 1px solid #dde8e0;
+        border-radius: 10px;
+        color: #33463a;
+        font-size: 14px;
+      }
+
+      /* ============ Profile ============ */
+      .dl-profile-head {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+      }
+      .dl-profile-head .dl-avatar {
+        width: 64px;
+        height: 64px;
+        font-size: 22px;
+        border-radius: 18px;
+      }
+      .dl-profile-head h2 {
+        font-size: 22px !important;
+        font-weight: 700 !important;
+        color: var(--ink) !important;
+      }
+      .dl-fields {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 0 28px;
+        margin: 0;
+      }
+      .dl-fields div {
+        padding: 14px 0;
+        border-top: 1px solid var(--line);
+        min-width: 0;
+      }
+      .dl-fields dt {
+        font-size: 12.5px;
+        color: var(--muted);
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+      .dl-fields dd {
+        margin: 0;
+        font-size: 15.5px;
+        font-weight: 500;
+        overflow-wrap: anywhere;
+      }
+
+      /* ============ Empty + skeleton ============ */
+      .dl-empty {
+        padding: 36px 20px;
+        text-align: center;
+        border: 1px dashed #cfd9d2;
+        border-radius: 12px;
+        background: #fafbfa;
+        color: var(--muted);
+      }
+      .dl-empty strong {
+        display: block;
+        color: var(--ink);
+        font-size: 16px;
+        margin-bottom: 6px;
+      }
+      .dl-empty a {
+        display: inline-block;
+        margin-top: 14px;
+        padding: 10px 18px;
+        border-radius: 10px;
+        background: var(--green);
+        color: #fff;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .dl-empty a:hover {
+        background: var(--green-dark);
+      }
+      .dl-skel {
+        border-radius: 8px;
+        background: linear-gradient(
+          90deg,
+          #e6ebe7 25%,
+          #f1f4f2 37%,
+          #e6ebe7 63%
+        );
+        background-size: 400% 100%;
+        animation: dl-shimmer 1.4s ease infinite;
+      }
+      .dl-skel-avatar {
+        width: 49px;
+        height: 49px;
+        border-radius: 14px;
+        flex: none;
+      }
+      .dl-skel-line {
+        height: 12px;
+      }
+      .dl-skel-card {
+        height: 220px;
         border-radius: 12px;
       }
-      .upload-field input {
+      .dl-skel-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 16px;
+      }
+      @keyframes dl-shimmer {
+        0% {
+          background-position: 100% 50%;
+        }
+        100% {
+          background-position: 0 50%;
+        }
+      }
+
+      /* ============ Toast ============ */
+      .dl-toasts {
+        position: fixed;
+        right: 20px;
+        bottom: 20px;
+        z-index: 200;
+        display: grid;
+        gap: 10px;
+        max-width: min(92vw, 380px);
+      }
+      .dl-toast {
+        background: #14231a;
+        color: #fff;
+        padding: 13px 16px;
+        border-radius: 12px;
+        font-size: 14px;
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
+        border-left: 4px solid #4cbf7d;
+      }
+      .dl-toast.error {
+        border-left-color: #f0877d;
+      }
+
+      /* ============ Editable Profile ============ */
+      .dl-profile-card {
+        margin-top: 16px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+      }
+      .dl-card-title {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--ink);
+        margin: 0;
+        padding-left: 24px;
+      }
+      .dl-profile-head {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 20px 24px;
+        border-bottom: 1px solid var(--line);
+      }
+      .dl-avatar-initials {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        border: 1px solid var(--line);
+        background: #eef2ef;
+        flex: none;
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+        font-size: 24px;
+        color: var(--muted);
+      }
+      .dl-avatar-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+      .dl-profile-avatar-img {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        border: 1px solid var(--line);
+        flex: none;
+        object-fit: cover;
+        background: #eef2ef;
+      }
+      .dl-btn-upload-avatar {
+        position: absolute;
+        bottom: 4px;
+        right: 4px;
+        width: 26px;
+        height: 26px;
+        border: 1px solid var(--line);
+        border-radius: 50%;
         background: #fff;
+        color: #6b7280;
+        font-size: 12px;
+        font-weight: 500;
+        font-family: inherit;
+        line-height: 1;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
       }
-      .upload-field small {
-        color: #64748b;
+      .dl-btn-upload-avatar svg {
+        width: 14px;
+        height: 14px;
+        fill: currentColor;
       }
-      .notice {
-        padding: 12px;
-        background: #f2f6f3;
+      .dl-btn-upload-avatar:hover {
+        border-color: #9ca3af;
+        color: #374151;
+      }
+      .dl-avatar-upload {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.9);
+        flex: none;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        z-index: 10;
+      }
+      .dl-avatar-preview {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 1px solid var(--line);
+      }
+      .dl-avatar-preview-initials {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        border: 1px solid var(--line);
+        background: #eef2ef;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 24px;
+        color: var(--muted);
+      }
+      .dl-avatar-actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 8px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .dl-btn-save-picture,
+      .dl-btn-cancel-picture,
+      .dl-btn-remove-picture {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
         border-radius: 8px;
+        font-size: 12px;
+        font-weight: 500;
+        font-family: inherit;
+        cursor: pointer;
+        border: none;
+      }
+      .dl-btn-save-picture {
+        background: var(--green);
+        color: #fff;
+        border: 1px solid var(--green);
+      }
+      .dl-btn-save-picture:hover {
+        background: var(--green-dark);
+        border-color: var(--green-dark);
+      }
+      .dl-btn-cancel-picture {
+        background: #fff;
+        color: #374151;
+        border: 1px solid #d1d5db;
+      }
+      .dl-btn-cancel-picture:hover {
+        border-color: #9ca3af;
+        background: #f3f4f6;
+      }
+      .dl-btn-remove-picture {
+        background: #fff;
+        color: #b42318;
+        border: 1px solid #efc4bf;
+      }
+      .dl-btn-remove-picture:hover {
+        background: #fdecea;
+        border-color: #e6a8a1;
+      }
+      .dl-profile-info {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .dl-profile-name {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--ink);
+      }
+      .dl-profile-role {
+        font-size: 12px;
+        font-weight: 500;
+        color: #374151;
+      }
+      .dl-profile-location {
+        font-size: 12px;
+        color: #9ca3af;
+      }
+      .dl-profile-actions {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .dl-btn-edit {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 14px;
+        border: 1px solid #d1d5db;
+        border-radius: 999px;
+        background: #fff;
+        color: #6b7280;
+        font-size: 12px;
+        font-weight: 500;
+        font-family: inherit;
+        line-height: 1;
+        cursor: pointer;
+      }
+      .dl-btn-edit:hover {
+        border-color: #9ca3af;
+        color: #374151;
+      }
+      .dl-btn-save {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 14px;
+        border: 1px solid var(--green);
+        border-radius: 8px;
+        background: var(--green);
+        color: #fff;
+        font-size: 12px;
+        font-weight: 500;
+        font-family: inherit;
+        cursor: pointer;
+      }
+      .dl-btn-save:hover {
+        background: var(--green-dark);
+        border-color: var(--green-dark);
+      }
+      .dl-btn-cancel {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 14px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        background: #fff;
+        color: #374151;
+        font-size: 12px;
+        font-weight: 500;
+        font-family: inherit;
+        cursor: pointer;
+      }
+      .dl-btn-cancel:hover {
+        border-color: #9ca3af;
+        background: #f3f4f6;
+      }
+      .dl-edit-actions {
+        display: flex;
+        gap: 8px;
+      }
+      .dl-profile-inputs,
+      .dl-profile-edit {
+        display: grid;
+        gap: 10px;
+      }
+      .dl-profile-inputs {
+        padding: 12px 24px 16px;
+      }
+      .dl-profile-edit {
+        padding: 12px 24px 20px;
+      }
+      .dl-profile-inputs input,
+      .dl-profile-edit input,
+      .dl-profile-edit textarea {
+        width: 100%;
+        min-width: 0;
+        padding: 8px 10px;
+        font-size: 13px;
+        font-family: inherit;
+        color: var(--ink);
+        background: #fff;
+        border: 1px solid #9ca3af;
+        border-radius: 8px;
+      }
+      .dl-profile-inputs input:focus,
+      .dl-profile-edit input:focus,
+      .dl-profile-edit textarea:focus {
+        border-color: var(--ink);
+        outline: 2px solid var(--ink);
+        outline-offset: 2px;
+      }
+      .dl-profile-edit textarea {
+        min-height: 80px;
+        resize: vertical;
+        display: block;
+      }
+      .dl-password-card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        box-shadow: none;
+        margin-top: 16px;
+        overflow: hidden;
+      }
+      .dl-password-row {
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 24px;
+        padding: 20px 24px 40px 24px;
+        border-top: 1px solid #e5e7eb;
+        border-bottom: 1px solid #e5e7eb;
+        font-size: 13px;
+        color: #111827;
+      }
+      .dl-password-text {
+        min-width: 0;
+      }
+      .dl-password-title {
+        font-size: 18px;
+        font-weight: 500;
+        color: #111827;
+        margin: 0 0 5px 0;
+        line-height: 1.3;
+      }
+      .dl-password-desc {
+        font-size: 13px;
+        font-weight: 400;
+        color: #6b7280;
+        margin: 0;
+        line-height: 1.5;
+      }
+      .dl-btn-change {
+        display: inline-flex;
+        align-items: center;
+        padding: 10px 18px;
+        border: 1px solid #e5e7eb;
+        border-radius: 11px;
+        background: #fff;
+        color: #111827;
+        font-size: 15px;
+        font-weight: 500;
+        font-family: inherit;
+        line-height: 1;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+      .dl-btn-change:hover {
+        background: #f9fafb;
+      }
+      .dl-btn-change:focus-visible {
+        outline: 2px solid #1f2937;
+        outline-offset: 2px;
+      }
+      .dl-fields {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 24px 20px;
+        padding: 16px 24px;
+        border-bottom: 1px solid var(--line);
+      }
+      .dl-fields .field-full {
+        grid-column: 1 / -1;
+      }
+      .dl-fields dt {
+        font-size: 12px;
+        font-weight: 400;
+        color: #9ca3af;
+        margin-bottom: 6px;
+      }
+      .dl-fields dd {
+        margin: 0;
+        font-size: 13px;
+        font-weight: 500;
+        color: #111827;
+      }
+
+      /* ============ Responsive ============ */
+      @media (max-width: 900px) {
+        .dl-sidebar {
+          transform: translateX(-100%);
+          box-shadow: none;
+        }
+        .dl-app.nav-open .dl-sidebar {
+          transform: translateX(0);
+          box-shadow: 0 0 40px rgba(0, 0, 0, 0.25);
+        }
+        .dl-app.nav-open .dl-scrim {
+          display: block;
+          position: fixed;
+          inset: 0;
+          background: rgba(10, 20, 14, 0.45);
+          z-index: 55;
+        }
+        .dl-main-wrap {
+          margin-left: 0;
+        }
+        .dl-burger {
+          display: grid;
+        }
+        .dl-topbar {
+          padding: 0 16px;
+        }
+        .dl-content {
+          padding: 22px 16px 48px;
+        }
+        .dl-title {
+          font-size: 26px !important;
+        }
+        .dl-card {
+          padding: 18px;
+        }
+        .dl-two {
+          grid-template-columns: 1fr;
+        }
+        .dl-app .member-list {
+          grid-template-columns: 1fr;
+        }
+        .dl-skel-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .dl-sidebar,
+        .dl-skel {
+          transition: none;
+          animation: none;
+        }
+      }
+
+      /* Profile portrait editor modal */
+      .dl-crop-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 2000;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background: rgba(20, 25, 22, 0.48);
+      }
+      .dl-crop-modal.open {
+        display: flex;
+      }
+      .dl-crop-dialog {
+        width: min(900px, 100%);
+        max-height: 92vh;
+        overflow: auto;
+        background: #fff;
+        border: 1px solid #e3e8e4;
+        border-radius: 2px;
+        box-shadow: 0 18px 55px rgba(0, 0, 0, 0.18);
+      }
+      .dl-crop-head {
+        height: 58px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 24px;
+        background: #fafafa;
+        border-bottom: 1px solid #e5e7eb;
+      }
+      .dl-crop-head h2 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 500;
+        color: #555;
+      }
+      .dl-crop-close {
+        border: 0;
+        background: transparent;
+        color: #8ab879;
+        font-size: 25px;
+        cursor: pointer;
+        line-height: 1;
+      }
+      .dl-crop-body {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(190px, 0.75fr);
+        gap: 28px;
+        padding: 24px;
+      }
+      .dl-crop-left {
+        min-width: 0;
+      }
+      .dl-crop-stage {
+        height: 330px;
+        min-height: 230px;
+        background: #f1f2f1;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .dl-crop-stage img {
+        display: block;
+        max-width: 100%;
+        max-height: 100%;
+      }
+      .dl-crop-placeholder {
+        color: #7b8580;
+        font-size: 13px;
+        text-align: center;
+        padding: 24px;
+      }
+      .dl-crop-help {
+        color: #333;
+        font-size: 12px;
+        margin: 12px 0 0;
+      }
+      .dl-crop-upload-link {
+        display: inline-block;
+        margin-top: 12px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: #319b22;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        text-align: left;
+      }
+      .dl-crop-upload-link:hover {
+        text-decoration: underline;
+      }
+      .dl-crop-file {
+        display: none;
+      }
+      .dl-crop-right {
+        border-left: 1px solid #e0e4e1;
+        padding-left: 28px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        min-width: 0;
+      }
+      .dl-crop-right h3 {
+        font-size: 13px;
+        font-weight: 600;
+        color: #333;
+        margin: 0 0 28px;
+      }
+      .dl-crop-preview-wrap {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 95px;
+        margin-bottom: 24px;
+      }
+      .dl-crop-preview {
+        width: 76px;
+        height: 76px;
+        border-radius: 50%;
+        object-fit: cover;
+        background: #f2f4f2;
+      }
+      .dl-crop-preview-note {
+        font-size: 11px;
+        line-height: 1.45;
+        color: #444;
+        margin-top: auto;
+      }
+      .dl-crop-controls {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 14px;
+      }
+      .dl-crop-controls label {
+        font-size: 12px;
+        color: #555;
+      }
+      .dl-crop-controls input {
+        flex: 1;
+        min-width: 100px;
+      }
+      .dl-crop-reset {
+        border: 0;
+        background: #f3f5f3;
+        border-radius: 5px;
+        padding: 6px 9px;
+        font-family: inherit;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      .dl-crop-footer {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 12px;
+        padding: 0 24px 22px;
+      }
+      .dl-crop-footer button {
+        border: 0;
+        border-radius: 2px;
+        padding: 11px 24px;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .dl-crop-cancel {
+        background: transparent;
+        color: #319b22;
+      }
+      .dl-crop-save {
+        background: #319b22;
+        color: #fff;
+        min-width: 90px;
+      }
+      .dl-crop-save:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      @media (max-width: 640px) {
+        .dl-crop-modal {
+          padding: 10px;
+        }
+        .dl-crop-body {
+          grid-template-columns: 1fr;
+          gap: 18px;
+          padding: 16px;
+        }
+        .dl-crop-stage {
+          height: min(42vh, 300px);
+        }
+        .dl-crop-right {
+          border-left: 0;
+          border-top: 1px solid #e0e4e1;
+          padding: 16px 0 0;
+        }
+        .dl-crop-right h3 {
+          margin-bottom: 10px;
+        }
+        .dl-crop-preview-wrap {
+          min-height: 70px;
+          margin-bottom: 12px;
+        }
+        .dl-crop-preview-note {
+          margin-top: 0;
+        }
+        .dl-crop-footer {
+          padding: 0 16px 16px;
+        }
+        .dl-crop-head {
+          padding: 0 16px;
+        }
       }
     </style>
   </head>
-  <body>
-    <header class="topbar">
-      <a class="brand" href="index.html">Land<span>Link</span></a
-      ><button class="menu-toggle" onclick="toggleMobileNav()">
-        <svg viewBox="0 0 24 24">
-          <line x1="3" y1="7" x2="21" y2="7" />
-          <line x1="3" y1="12" x2="21" y2="12" />
-          <line x1="3" y1="17" x2="21" y2="17" />
-        </svg>
-      </button>
-      <nav>
-        <a href="index.html">View Website</a
-        ><a href="#my-listings">My Listings</a
-        ><button class="button secondary" onclick="llLogout()">Log out</button>
-      </nav>
-    </header>
-    <main class="container simple-page">
-      <span class="eyebrow green">MEMBER AREA</span>
-      <div class="section-heading">
-        <div>
-          <h1 id="welcome">My Dashboard</h1>
-          <p>Manage your account and property listings.</p>
+  <body class="dl-body">
+    <div class="dl-app" id="dl-app">
+      <!-- ================= Sidebar ================= -->
+      <aside class="dl-sidebar" id="dl-sidebar" aria-label="Member navigation">
+        <div class="dl-brand">
+          <a class="dl-logo" href="index.html">Land<span>Link</span></a>
+          <small>Member Dashboard</small>
         </div>
-      </div>
-      <div class="dash-grid">
-        <div class="dash-card">
-          <span>My Listings</span>
-          <h2 id="count-all">0</h2>
-        </div>
-        <div class="dash-card">
-          <span>Approved</span>
-          <h2 id="count-approved">0</h2>
-        </div>
-        <div class="dash-card">
-          <span>Pending review</span>
-          <h2 id="count-pending">0</h2>
-        </div>
-      </div>
-      <section class="dash-card">
-        <h2 id="form-heading">List a Property</h2>
-        <form id="property-form" class="dash-form">
-          <input type="hidden" name="id" /><label
-            >Property title<input name="title" required /></label
-          ><label>Location / address<input name="location" required /></label
-          ><label
-            >Google Maps link<input
-              name="map_url"
-              type="url"
-              placeholder="https://maps.google.com/..." /></label
-          ><label
-            >Price / base rate (PHP)<input
-              name="price"
-              type="number"
-              min="0"
-              required /></label
-          ><label
-            >Land area (sqm)<input
-              name="area_sqm"
-              type="number"
-              min="0"
-              required /></label
-          ><label
-            >Listing type<select name="listing_kind" id="kind">
-              <option value="sale">For Sale</option>
-              <option value="lease">For Lease</option>
-              <option value="rent">For Rent</option>
-            </select></label
-          ><label
-            >Land type<select name="land_type">
-              <option>Residential</option>
-              <option>Agricultural</option>
-              <option>Commercial</option>
-              <option>Industrial</option>
-              <option>Mixed Use</option>
-            </select></label
-          >
-          <div class="wide" id="extras"></div>
-          <label class="wide"
-            >Description<textarea name="description" rows="4"></textarea></label
-          ><label class="wide upload-field"
-            >Upload property image<input
-              name="photo"
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-            /><small>JPG, PNG, or WEBP · Maximum 8 MB</small></label
-          >
-          <div class="wide actions">
-            <button class="button">Submit listing for approval</button
-            ><button class="button secondary" type="button" id="reset-form">
-              Clear
-            </button>
+
+        <div class="dl-user" id="dl-user" aria-live="polite">
+          <div class="dl-skel dl-skel-avatar" id="dl-user-skel-a"></div>
+          <div class="dl-user-text" id="dl-user-skel-t" style="flex: 1">
+            <div class="dl-skel dl-skel-line" style="width: 60%"></div>
+            <div class="dl-skel dl-skel-line" style="width: 90%"></div>
           </div>
-          <p class="inline-status wide" id="form-status" role="status"></p>
-        </form>
-        <p class="notice">
-          New listings and edits are sent for administrator review. Approved
-          listings appear on the public LandLink website.
-        </p>
-      </section>
-      <section id="my-listings" class="dash-card">
-        <h2>My Listings</h2>
-        <div id="listing-results" class="member-list"></div>
-      </section>
-      <section id="my-inquiries" class="dash-card">
-        <h2>Inquiries Received</h2>
-        <p style="color:#64748b;font-size:14px;margin-top:-8px;margin-bottom:16px;">People who have contacted you about your listed properties.</p>
-        <div id="inquiry-results" class="member-list">
-          <p style="color:#64748b;">Loading inquiries…</p>
         </div>
-      </section>
-    </main>
+
+        <div class="dl-nav" role="navigation" aria-label="Dashboard sections">
+          <a href="#dashboard" data-nav="dashboard">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" />
+              <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" />
+              <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" />
+              <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" />
+            </svg>
+            Dashboard
+          </a>
+          <a href="#profile" data-nav="profile">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 20c0-4 3.6-6 8-6s8 2 8 6" />
+            </svg>
+            Profile
+          </a>
+          <a href="#inquiries" data-nav="inquiries">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 5h16v11H9l-5 4z" />
+            </svg>
+            Listing Inquiries
+            <span class="dl-count" id="nav-new-count" hidden>0</span>
+          </a>
+          <a href="#listings" data-nav="listings">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 11l8-7 8 7v9H4z" />
+              <path d="M10 20v-6h4v6" />
+            </svg>
+            My Listings
+          </a>
+          <a href="#add-listing" data-nav="add-listing">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            Add Listing
+          </a>
+        </div>
+
+        <div class="dl-sidebar-foot">
+          <button class="dl-logout" type="button" onclick="llLogout()">
+            Log out
+          </button>
+        </div>
+      </aside>
+      <div class="dl-scrim" id="dl-scrim"></div>
+
+      <!-- ================= Main ================= -->
+      <div class="dl-main-wrap">
+        <div class="dl-topbar" role="banner">
+          <button
+            class="dl-burger"
+            id="dl-burger"
+            type="button"
+            aria-label="Open menu"
+            aria-controls="dl-sidebar"
+            aria-expanded="false"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <line x1="3" y1="7" x2="21" y2="7" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="17" x2="21" y2="17" />
+            </svg>
+          </button>
+          <a class="dl-viewsite" href="index.html">View Website</a>
+        </div>
+
+        <main class="dl-content" id="dl-content">
+          <!-- ---------- Dashboard ---------- -->
+          <section data-view="dashboard" id="dashboard">
+            <div class="dl-head">
+              <span class="dl-eyebrow">MEMBER AREA</span>
+              <h1 class="dl-title" id="welcome">My Dashboard</h1>
+              <p class="dl-sub">Manage your account and property listings.</p>
+            </div>
+
+            <div class="dl-stats">
+              <div class="dl-stat">
+                <span>My Listings</span>
+                <h2 id="count-all">0</h2>
+              </div>
+              <div class="dl-stat is-approved">
+                <span>Approved</span>
+                <h2 id="count-approved">0</h2>
+              </div>
+              <div class="dl-stat is-pending">
+                <span>Pending review</span>
+                <h2 id="count-pending">0</h2>
+              </div>
+              <div class="dl-stat is-rejected">
+                <span>Rejected</span>
+                <h2 id="dl-count-rejected">0</h2>
+              </div>
+              <div class="dl-stat is-new">
+                <span>New inquiries</span>
+                <h2 id="dl-count-new">0</h2>
+              </div>
+            </div>
+
+            <div class="dl-two">
+              <div class="dl-card dl-preview">
+                <div class="dl-card-head">
+                  <h2>Recent listings</h2>
+                  <a class="dl-viewall" href="#listings">View all</a>
+                </div>
+                <div class="member-list" id="dl-preview-listings"></div>
+              </div>
+              <div class="dl-card dl-preview">
+                <div class="dl-card-head">
+                  <h2>Recent inquiries</h2>
+                  <a class="dl-viewall" href="#inquiries">View all</a>
+                </div>
+                <div class="member-list" id="dl-preview-inquiries"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ---------- Profile ---------- -->
+          <section data-view="profile" id="profile" hidden>
+            <div class="dl-head">
+              <span class="dl-eyebrow">ACCOUNT</span>
+              <h1 class="dl-title">Profile</h1>
+              <p class="dl-sub">Your account details on LandLink.</p>
+            </div>
+            <div class="dl-card" id="dl-profile-card">
+              <!-- Card 1: Profile header -->
+              <div class="dl-profile-card" data-card="profile">
+                <div class="dl-profile-head">
+                  <div class="dl-avatar-wrap" id="dl-profile-avatar-wrap">
+                    <img
+                      class="dl-profile-avatar-img"
+                      id="dl-profile-avatar-img"
+                      alt="Avatar"
+                      hidden
+                    />
+                    <div
+                      class="dl-avatar-initials"
+                      id="dl-profile-avatar"
+                      aria-label="Avatar"
+                    ></div>
+                    <button
+                      type="button"
+                      class="dl-btn-upload-avatar"
+                      id="dl-btn-upload-avatar"
+                      title="Change profile picture"
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="3" />
+                        <path
+                          d="M19.4 15a1.6 1.6 0 0 1-.55 1.18l-1.43.37c-.52.13-1.07-.16-1.41-.5l-2.37-2.37a1.6 1.6 0 0 1-.5-1.41l.37-1.43c.13-.52-.16-1.07-.5-1.41l-1.43-2.37c-.34-.56-.07-1.19.37-1.5l1.43-.37c.52-.13 1.07.16 1.41.5l2.37 2.37a1.6 1.6 0 0 1 .5 1.41l-.37 1.43c-.13.52.16 1.07.5 1.41l1.43 2.37c.34.56.07 1.19-.37 1.5l-1.43.37a1.6 1.6 0 0 1-1.18.55zM5.45 5.11L7.92 2.5l1.43 2.37c.34.56.07 1.19-.37 1.5l-1.43.37a1.6 1.6 0 0 1-1.18-.55c-.34-.56-.07-1.19.37-1.5l1.43-.37c.52-.13 1.07.16 1.41.5l.37 1.43c.13.52-.16 1.07-.5 1.41l-2.37 2.37c-.34.56-.07 1.19.37 1.5l1.43.37c.52.13 1.07-.16 1.41-.5l.37-1.43c.13-.52-.16-1.07-.5-1.41l-1.43-2.37c-.34-.56-.07-1.19.37-1.5l1.43-.37a1.6 1.6 0 0 1 1.18-.55l2.47-.64c.56-.14 1.19.07 1.5.37l2.37 2.37c.3.51.07 1.14-.37 1.5l-1.43.37c-.52.13-1.07-.16-1.41-.5l-.37-1.43c-.13-.52.16-1.07.5-1.41l1.43-2.37c.34-.56 1.19-.07 1.5.37l.37 1.43c.13.52-.16 1.07-.5 1.41l-2.37 2.37c-.34.56-1.19.07-1.5-.37l-1.43-.37c-.52-.13-1.07.16-1.41.5l-.37 1.43c-.13.52.16 1.07-.5 1.41l-1.43 2.37c-.3.51-1.19.1-1.5-.37z"
+                        />
+                      </svg>
+                    </button>
+                    <div class="dl-avatar-upload" id="dl-avatar-upload" hidden>
+                      <img
+                        class="dl-avatar-preview"
+                        id="dl-avatar-preview"
+                        alt="Preview"
+                        hidden
+                      />
+                      <div
+                        class="dl-avatar-preview-initials"
+                        id="dl-avatar-preview-initials"
+                        hidden
+                      ></div>
+                      <div class="dl-avatar-actions">
+                        <button
+                          type="button"
+                          class="dl-btn-save-picture"
+                          id="dl-btn-save-picture"
+                          hidden
+                        >
+                          Save Picture
+                        </button>
+                        <button
+                          type="button"
+                          class="dl-btn-cancel-picture"
+                          id="dl-btn-cancel-picture"
+                          hidden
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="button"
+                          class="dl-btn-remove-picture"
+                          id="dl-btn-remove-picture"
+                          hidden
+                        >
+                          Remove Picture
+                        </button>
+                      </div>
+                      <input
+                        type="file"
+                        id="dl-avatar-file"
+                        accept="image/jpeg,image/png,image/webp"
+                        hidden
+                      />
+                    </div>
+                  </div>
+                  <div class="dl-profile-info">
+                    <p class="dl-profile-name" data-value="name">—</p>
+                    <p class="dl-profile-role" data-value="role">—</p>
+                    <p class="dl-profile-location" data-value="location">—</p>
+                  </div>
+                  <div class="dl-profile-actions">
+                    <button
+                      type="button"
+                      class="dl-btn-edit"
+                      data-btn-edit
+                      data-card="profile"
+                    >
+                      Edit
+                    </button>
+                    <div class="dl-edit-actions" hidden>
+                      <button
+                        type="button"
+                        class="dl-btn-save"
+                        data-btn-save
+                        data-card="profile"
+                      >
+                        Save changes
+                      </button>
+                      <button
+                        type="button"
+                        class="dl-btn-cancel"
+                        data-btn-cancel
+                        data-card="profile"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <div class="dl-profile-inputs" hidden>
+                  <input
+                    type="text"
+                    data-value="name"
+                    placeholder="Full name"
+                  />
+                  <input type="text" data-value="role" placeholder="Role" />
+                  <input
+                    type="text"
+                    data-value="location"
+                    placeholder="Location"
+                  />
+                </div>
+              </div>
+
+              <!-- Card 2: Personal information -->
+              <div class="dl-profile-card" data-card="personal">
+                <div class="dl-card-head">
+                  <h2 class="dl-card-title">Personal information</h2>
+                  <button
+                    type="button"
+                    class="dl-btn-edit"
+                    data-btn-edit
+                    data-card="personal"
+                  >
+                    Edit
+                  </button>
+                </div>
+                <div class="dl-profile-read">
+                  <dl class="dl-fields">
+                    <div>
+                      <dt>First Name</dt>
+                      <dd data-value="firstName">—</dd>
+                    </div>
+                    <div>
+                      <dt>Last Name</dt>
+                      <dd data-value="lastName">—</dd>
+                    </div>
+                    <div>
+                      <dt>Email address</dt>
+                      <dd data-value="email">—</dd>
+                    </div>
+                    <div>
+                      <dt>Phone</dt>
+                      <dd data-value="phone">—</dd>
+                    </div>
+                    <div class="field-full">
+                      <dt>Bio</dt>
+                      <dd data-value="bio">—</dd>
+                    </div>
+                  </dl>
+                </div>
+                <div class="dl-profile-edit" hidden>
+                  <dl class="dl-fields">
+                    <div>
+                      <dt>First Name</dt>
+                      <input type="text" data-value="firstName" />
+                    </div>
+                    <div>
+                      <dt>Last Name</dt>
+                      <input type="text" data-value="lastName" />
+                    </div>
+                    <div>
+                      <dt>Email address</dt>
+                      <input type="email" data-value="email" />
+                    </div>
+                    <div>
+                      <dt>Phone</dt>
+                      <input type="tel" data-value="phone" />
+                    </div>
+                    <div class="field-full">
+                      <dt>Bio</dt>
+                      <textarea data-value="bio" rows="3"></textarea>
+                    </div>
+                  </dl>
+                  <div class="dl-edit-actions">
+                    <button
+                      type="button"
+                      class="dl-btn-save"
+                      data-btn-save
+                      data-card="personal"
+                    >
+                      Save changes
+                    </button>
+                    <button
+                      type="button"
+                      class="dl-btn-cancel"
+                      data-btn-cancel
+                      data-card="personal"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card 3: Address -->
+              <div class="dl-profile-card" data-card="address">
+                <div class="dl-card-head">
+                  <h2 class="dl-card-title">Address</h2>
+                  <button
+                    type="button"
+                    class="dl-btn-edit"
+                    data-btn-edit
+                    data-card="address"
+                  >
+                    Edit
+                  </button>
+                </div>
+                <div class="dl-profile-read">
+                  <dl class="dl-fields">
+                    <div>
+                      <dt>Country</dt>
+                      <dd data-value="country">—</dd>
+                    </div>
+                    <div>
+                      <dt>City / State</dt>
+                      <dd data-value="cityState">—</dd>
+                    </div>
+                    <div>
+                      <dt>Postal Code</dt>
+                      <dd data-value="postal">—</dd>
+                    </div>
+                    <div>
+                      <dt>TAX ID</dt>
+                      <dd data-value="tax">—</dd>
+                    </div>
+                  </dl>
+                </div>
+                <div class="dl-profile-edit" hidden>
+                  <dl class="dl-fields">
+                    <div>
+                      <dt>Country</dt>
+                      <input type="text" data-value="country" />
+                    </div>
+                    <div>
+                      <dt>City / State</dt>
+                      <input type="text" data-value="cityState" />
+                    </div>
+                    <div>
+                      <dt>Postal Code</dt>
+                      <input type="text" data-value="postal" />
+                    </div>
+                    <div>
+                      <dt>TAX ID</dt>
+                      <input type="text" data-value="tax" />
+                    </div>
+                  </dl>
+                  <div class="dl-edit-actions">
+                    <button
+                      type="button"
+                      class="dl-btn-save"
+                      data-btn-save
+                      data-card="address"
+                    >
+                      Save changes
+                    </button>
+                    <button
+                      type="button"
+                      class="dl-btn-cancel"
+                      data-btn-cancel
+                      data-card="address"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card 4: Change password (separate card at bottom) -->
+              <div class="dl-card dl-password-card">
+                <div class="dl-password-row">
+                  <div class="dl-password-text">
+                    <h3 class="dl-password-title">Password</h3>
+                    <p class="dl-password-desc">
+                      Log in with your password instead of using temporary login
+                      codes
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    class="dl-btn-change"
+                    onclick="location.href = 'forgot-password.html'"
+                  >
+                    Change Password
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ---------- Listing Inquiries ---------- -->
+          <section data-view="inquiries" id="my-inquiries" hidden>
+            <div class="dl-head">
+              <span class="dl-eyebrow">MESSAGES</span>
+              <h1 class="dl-title">Inquiries Received</h1>
+              <p class="dl-sub">
+                People who have contacted you about your listed properties.
+              </p>
+            </div>
+            <div class="dl-card">
+              <div id="inquiry-results" class="member-list">
+                <p style="color: #5f6f66">Loading inquiries…</p>
+              </div>
+              <div class="dl-skel-grid" id="dl-skel-inquiries">
+                <div class="dl-skel dl-skel-card"></div>
+                <div class="dl-skel dl-skel-card"></div>
+              </div>
+              <div class="dl-empty" id="dl-empty-inquiries" hidden>
+                <strong>No inquiries yet</strong>
+                When someone contacts you about a listing, their message will
+                show up here.
+              </div>
+            </div>
+          </section>
+
+          <!-- ---------- My Listings ---------- -->
+          <section data-view="listings" id="my-listings" hidden>
+            <div class="dl-head">
+              <span class="dl-eyebrow">PROPERTIES</span>
+              <h1 class="dl-title">My Listings</h1>
+              <p class="dl-sub">
+                Edit or remove the properties you have listed.
+              </p>
+            </div>
+            <div class="dl-card">
+              <div id="listing-results" class="member-list"></div>
+              <div class="dl-skel-grid" id="dl-skel-listings">
+                <div class="dl-skel dl-skel-card"></div>
+                <div class="dl-skel dl-skel-card"></div>
+                <div class="dl-skel dl-skel-card"></div>
+              </div>
+              <div class="dl-empty" id="dl-empty-listings" hidden>
+                <strong>You have not listed a property yet</strong>
+                Add your first listing and it will be sent for administrator
+                review.
+                <br /><a href="#add-listing">Add listing</a>
+              </div>
+            </div>
+          </section>
+
+          <!-- ---------- Add Listing ---------- -->
+          <section data-view="add-listing" id="add-listing" hidden>
+            <div class="dl-head">
+              <span class="dl-eyebrow">NEW PROPERTY</span>
+              <h1 class="dl-title">Add Listing</h1>
+              <p class="dl-sub">
+                Share your property with people looking for land.
+              </p>
+            </div>
+            <div class="dl-card">
+              <h2
+                id="form-heading"
+                style="font-size: 19px; font-weight: 700; margin-bottom: 18px"
+              >
+                List a Property
+              </h2>
+              <form id="property-form" class="dash-form">
+                <input type="hidden" name="id" /><label
+                  >Property title<input name="title" required /></label
+                ><label
+                  >Location / address<input name="location" required /></label
+                ><label
+                  >Google Maps link<input
+                    name="map_url"
+                    type="url"
+                    placeholder="https://maps.google.com/..." /></label
+                ><label
+                  >Price / base rate (PHP)<input
+                    name="price"
+                    type="number"
+                    min="0"
+                    required /></label
+                ><label
+                  >Land area (sqm)<input
+                    name="area_sqm"
+                    type="number"
+                    min="0"
+                    required /></label
+                ><label
+                  >Listing type<select name="listing_kind" id="kind">
+                    <option value="sale">For Sale</option>
+                    <option value="lease">For Lease</option>
+                    <option value="rent">For Rent</option>
+                  </select></label
+                ><label
+                  >Land type<select name="land_type">
+                    <option>Residential</option>
+                    <option>Agricultural</option>
+                    <option>Commercial</option>
+                    <option>Industrial</option>
+                    <option>Mixed Use</option>
+                  </select></label
+                >
+                <div class="wide" id="extras"></div>
+                <label class="wide"
+                  >Description<textarea
+                    name="description"
+                    rows="4"
+                  ></textarea></label
+                ><label class="wide upload-field" id="dl-dropzone"
+                  >Upload property image<input
+                    name="photo"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                  /><img
+                    class="dl-photo-preview"
+                    id="dl-photo-preview"
+                    alt="Selected image preview"
+                  /><small>JPG, PNG, or WEBP · Maximum 8 MB</small></label
+                >
+                <div class="wide actions">
+                  <button class="button">Submit listing for approval</button
+                  ><button
+                    class="button secondary"
+                    type="button"
+                    id="reset-form"
+                  >
+                    Clear
+                  </button>
+                </div>
+                <p
+                  class="inline-status wide"
+                  id="form-status"
+                  role="status"
+                ></p>
+              </form>
+              <p class="notice">
+                New listings and edits are sent for administrator review.
+                Approved listings appear on the public LandLink website.
+              </p>
+            </div>
+          </section>
+        </main>
+      </div>
+
+      <div class="dl-toasts" id="dl-toasts" aria-live="polite"></div>
+    </div>
+
+    <div
+      class="dl-crop-modal"
+      id="dl-crop-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="dl-crop-title"
+    >
+      <div class="dl-crop-dialog">
+        <div class="dl-crop-head">
+          <h2 id="dl-crop-title">Edit Portrait</h2>
+          <button
+            type="button"
+            class="dl-crop-close"
+            id="dl-crop-close"
+            aria-label="Close"
+          >
+            &times;
+          </button>
+        </div>
+        <div class="dl-crop-body">
+          <div class="dl-crop-left">
+            <div class="dl-crop-stage" id="dl-crop-stage">
+              <img id="dl-crop-image" alt="Crop your profile photo" />
+              <div class="dl-crop-placeholder" id="dl-crop-placeholder">
+                Choose a photo to adjust your profile portrait.
+              </div>
+            </div>
+            <p class="dl-crop-help">Drag the photo to adjust its position.</p>
+            <button
+              type="button"
+              class="dl-crop-upload-link"
+              id="dl-crop-upload"
+            >
+              Upload a different photo
+            </button>
+            <div class="dl-crop-controls">
+              <label for="dl-crop-zoom">Zoom</label>
+              <input
+                id="dl-crop-zoom"
+                type="range"
+                min="0"
+                max="100"
+                value="0"
+              />
+              <button type="button" class="dl-crop-reset" id="dl-crop-reset">
+                Reset
+              </button>
+            </div>
+          </div>
+          <aside class="dl-crop-right">
+            <h3>Your profile portrait</h3>
+            <div class="dl-crop-preview-wrap">
+              <img
+                class="dl-crop-preview"
+                id="dl-crop-preview"
+                alt="Profile portrait preview"
+                hidden
+              />
+              <div
+                class="dl-avatar-preview-initials"
+                id="dl-crop-preview-initials"
+                style="width: 76px; height: 76px; border-radius: 50%"
+              >
+                LL
+              </div>
+            </div>
+            <p class="dl-crop-preview-note">
+              Must be an actual picture of you. Logos, clip-art, group pictures,
+              and digitally-altered images are not allowed.
+            </p>
+          </aside>
+        </div>
+        <div class="dl-crop-footer">
+          <button type="button" class="dl-crop-cancel" id="dl-crop-cancel">
+            Cancel
+          </button>
+          <button type="button" class="dl-crop-save" id="dl-crop-save" disabled>
+            Save
+          </button>
+        </div>
+      </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="assets/config.js"></script>
     <script src="assets/backend.js"></script>
     <script src="assets/member.js"></script>
-    <footer class="footer">
-      <div class="container footer-grid">
-        <div>
-          <a class="brand light" href="index.html">Land<span>Link</span></a>
-          <p>
-            A web-based land lease, rental, and sales platform for Davao City.
-          </p>
-        </div>
-        <div>
-          <h4>Quick Links</h4>
-          <a href="index.html">Home</a><a href="about.html">About Us</a
-          ><a href="contact.html">Contact</a>
-        </div>
-        <div>
-          <h4>Contact</h4>
-          <p>
-            Phone: +63 912 345 6789<br />Email: info@landlink.com<br />Davao
-            City, Philippines
-          </p>
-        </div>
-      </div>
-      <div class="copyright">© 2026 LandLink. All rights reserved.</div>
-    </footer>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
+
+    <!-- UI only: view switching, drawer, badges, previews, toasts. No data logic is changed. -->
     <script>
-      function toggleMobileNav() {
-        const nav = document.querySelector("nav");
-        nav.classList.toggle("open");
-      }
+      (function () {
+        var $ = function (s, r) {
+          return (r || document).querySelector(s);
+        };
+        var $$ = function (s, r) {
+          return Array.prototype.slice.call(
+            (r || document).querySelectorAll(s),
+          );
+        };
+
+        var app = $("#dl-app");
+        var views = $$("[data-view]");
+        var TITLES = {
+          dashboard: "Member Dashboard",
+          profile: "Profile",
+          inquiries: "Listing Inquiries",
+          listings: "My Listings",
+          "add-listing": "Add Listing",
+        };
+        var LEGACY = { "my-listings": "listings", "my-inquiries": "inquiries" };
+        var editing = null;
+        var profileData = {};
+
+        /* ---------- Hash routing ---------- */
+        function currentView() {
+          var h = (location.hash || "").replace("#", "");
+          h = LEGACY[h] || h;
+          return TITLES[h] ? h : "dashboard";
+        }
+        function route() {
+          var v = currentView();
+          views.forEach(function (el) {
+            el.hidden = el.getAttribute("data-view") !== v;
+          });
+          $$(".dl-nav a").forEach(function (a) {
+            if (a.getAttribute("data-nav") === v)
+              a.setAttribute("aria-current", "page");
+            else a.removeAttribute("aria-current");
+          });
+          document.title = TITLES[v] + " | LandLink";
+          closeDrawer();
+          window.scrollTo(0, 0);
+        }
+        window.addEventListener("hashchange", route);
+
+        /* ---------- Drawer ---------- */
+        function openDrawer() {
+          app.classList.add("nav-open");
+          $("#dl-burger").setAttribute("aria-expanded", "true");
+        }
+        function closeDrawer() {
+          app.classList.remove("nav-open");
+          $("#dl-burger").setAttribute("aria-expanded", "false");
+        }
+        $("#dl-burger").addEventListener("click", function () {
+          app.classList.contains("nav-open") ? closeDrawer() : openDrawer();
+        });
+        $("#dl-scrim").addEventListener("click", closeDrawer);
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape") closeDrawer();
+        });
+
+        /* ---------- Toasts (mirrors #form-status) ---------- */
+        function toast(msg, isError) {
+          if (!msg) return;
+          var t = document.createElement("div");
+          t.className = "dl-toast" + (isError ? " error" : "");
+          t.textContent = msg;
+          $("#dl-toasts").appendChild(t);
+          setTimeout(function () {
+            t.remove();
+          }, 4500);
+        }
+        var statusEl = $("#form-status");
+        var lastStatus = "";
+        if (statusEl) {
+          new MutationObserver(function () {
+            var txt = statusEl.textContent.trim();
+            if (txt && txt !== lastStatus && !/…$/.test(txt)) {
+              toast(
+                txt,
+                /error|fail|could not|unable|invalid|denied/i.test(txt),
+              );
+            }
+            lastStatus = txt;
+          }).observe(statusEl, {
+            childList: true,
+            characterData: true,
+            subtree: true,
+          });
+        }
+
+        /* ---------- Decorate rendered cards, counts, previews, empty states ---------- */
+        var listEl = $("#listing-results");
+        var inqEl = $("#inquiry-results");
+        var seenListings = false,
+          seenInquiries = false;
+
+        function txt(el) {
+          return (el.textContent || "").trim().toLowerCase();
+        }
+
+        function itemStatus(item) {
+          var pill = $(".status-pill, .badge", item);
+          if (pill) return txt(pill);
+          var m = txt(item).match(
+            /\b(approved|pending|rejected|replied|new)\b/,
+          );
+          return m ? m[1] : "";
+        }
+
+        function decorate(container) {
+          $$(".member-item", container).forEach(function (item) {
+            var pill = $(".status-pill, .badge", item);
+            if (pill) pill.setAttribute("data-status", txt(pill));
+          });
+          $$("button", container).forEach(function (b) {
+            var t = txt(b);
+            if (t === "delete") b.classList.add("dl-danger");
+            else if (t === "edit" || t === "reply")
+              b.classList.add("dl-primary");
+          });
+        }
+
+        function cleanPlaceholder(container) {
+          // Hide "Loading…" / "No …" text that member.js renders; the styled states replace it.
+          Array.prototype.forEach.call(container.children, function (c) {
+            if (c.classList && c.classList.contains("member-item")) return;
+            if (
+              /^(loading|no |you have no|you haven)/i.test(
+                (c.textContent || "").trim(),
+              )
+            )
+              c.hidden = true;
+          });
+        }
+
+        function fillPreview(source, target, n) {
+          target.innerHTML = "";
+          var items = $$(".member-item", source).slice(0, n);
+          if (!items.length) {
+            var e = document.createElement("div");
+            e.className = "dl-empty";
+            e.textContent = "Nothing to show yet.";
+            target.appendChild(e);
+            return;
+          }
+          items.forEach(function (it) {
+            var c = it.cloneNode(true);
+            $$("[id]", c).forEach(function (x) {
+              x.removeAttribute("id");
+            });
+            $$(".actions", c).forEach(function (x) {
+              x.remove();
+            });
+            target.appendChild(c);
+          });
+        }
+
+        var raf = 0;
+        function refresh() {
+          cancelAnimationFrame(raf);
+          raf = requestAnimationFrame(doRefresh);
+        }
+        function doRefresh() {
+          if (listEl) {
+            cleanPlaceholder(listEl);
+            decorate(listEl);
+            var ls = $$(".member-item", listEl);
+            var lc = { rejected: 0 };
+            ls.forEach(function (it) {
+              if (itemStatus(it) === "rejected") lc.rejected++;
+            });
+            $("#dl-count-rejected").textContent = lc.rejected;
+            if (listEl.childNodes.length) seenListings = true;
+            if (seenListings) $("#dl-skel-listings").hidden = true;
+            $("#dl-empty-listings").hidden = !(seenListings && !ls.length);
+            fillPreview(listEl, $("#dl-preview-listings"), 3);
+          }
+          if (inqEl) {
+            cleanPlaceholder(inqEl);
+            decorate(inqEl);
+            var is = $$(".member-item", inqEl);
+            var fresh = 0;
+            is.forEach(function (it) {
+              if (itemStatus(it) === "new") fresh++;
+            });
+            $("#dl-count-new").textContent = fresh;
+            var badge = $("#nav-new-count");
+            badge.textContent = fresh;
+            badge.hidden = fresh === 0;
+            if (
+              is.length ||
+              /^(no |you have no)/i.test((inqEl.textContent || "").trim())
+            )
+              seenInquiries = true;
+            if (seenInquiries) $("#dl-skel-inquiries").hidden = true;
+            $("#dl-empty-inquiries").hidden = !(seenInquiries && !is.length);
+            fillPreview(inqEl, $("#dl-preview-inquiries"), 3);
+          }
+        }
+        var obsOpts = { childList: true, subtree: true, characterData: true };
+        if (listEl) new MutationObserver(refresh).observe(listEl, obsOpts);
+        if (inqEl) new MutationObserver(refresh).observe(inqEl, obsOpts);
+        // Fallback so skeletons never spin forever if a list stays empty.
+        setTimeout(function () {
+          seenListings = true;
+          seenInquiries = true;
+          doRefresh();
+        }, 5000);
+
+        /* ---------- Edit button -> open Add Listing view (existing edit logic prefills the form) ---------- */
+        if (listEl) {
+          listEl.addEventListener("click", function (e) {
+            var b = e.target.closest("button");
+            if (b && txt(b) === "edit") {
+              setTimeout(function () {
+                location.hash = "#add-listing";
+              }, 0);
+            }
+          });
+        }
+
+        /* ---------- Image dropzone preview ---------- */
+        var drop = $("#dl-dropzone");
+        var fileInput = drop ? $('input[type="file"]', drop) : null;
+        var prev = $("#dl-photo-preview");
+        function showPreview() {
+          if (!fileInput || !prev) return;
+          var f = fileInput.files && fileInput.files[0];
+          if (f) {
+            prev.src = URL.createObjectURL(f);
+            prev.classList.add("show");
+          } else {
+            prev.removeAttribute("src");
+            prev.classList.remove("show");
+          }
+        }
+        if (fileInput) {
+          fileInput.addEventListener("change", showPreview);
+          ["dragenter", "dragover"].forEach(function (ev) {
+            drop.addEventListener(ev, function () {
+              drop.classList.add("is-drag");
+            });
+          });
+          ["dragleave", "drop"].forEach(function (ev) {
+            drop.addEventListener(ev, function () {
+              drop.classList.remove("is-drag");
+            });
+          });
+        }
+        var resetBtn = $("#reset-form");
+        if (resetBtn)
+          resetBtn.addEventListener("click", function () {
+            setTimeout(showPreview, 0);
+          });
+        var form = $("#property-form");
+        if (form)
+          form.addEventListener("reset", function () {
+            setTimeout(showPreview, 0);
+          });
+
+        /* ---------- Sidebar user block + Profile (read-only, uses the existing Supabase client) ---------- */
+        var ACCOUNT = {
+          buyer: "Buyer / Tenant",
+          seller: "Landowner / Seller",
+          both: "Buyer and Landowner",
+        };
+        function esc(s) {
+          return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+            return {
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            }[c];
+          });
+        }
+        function initials(name) {
+          var p = String(name || "")
+            .trim()
+            .split(/\s+/)
+            .filter(Boolean);
+          if (!p.length) return "?";
+          return (
+            p[0][0] + (p.length > 1 ? p[p.length - 1][0] : "")
+          ).toUpperCase();
+        }
+        function paintUser(name, email, avatarUrl) {
+          var sidebarUser = $("#dl-user");
+          if (!sidebarUser) return;
+          var displayName = name || "Member";
+          var initialsText = String(displayName)
+            .trim()
+            .split(/\s+/)
+            .filter(Boolean);
+          initialsText = (
+            initialsText.length
+              ? initialsText[0][0] +
+                (initialsText.length > 1
+                  ? initialsText[initialsText.length - 1][0]
+                  : "")
+              : "?"
+          ).toUpperCase();
+
+          if (avatarUrl) {
+            sidebarUser.innerHTML =
+              '<img class="dl-avatar" src="' +
+              esc(avatarUrl) +
+              '" alt="Avatar" style="width:49px;height:49px;border-radius:14px;object-fit:cover;flex:none" />' +
+              '<div class="dl-user-text"><span class="dl-user-name">' +
+              esc(displayName) +
+              '</span><span class="dl-user-email">' +
+              esc(email || "") +
+              "</span></div>";
+          } else {
+            sidebarUser.innerHTML =
+              '<div class="dl-avatar" style="width:49px;height:49px;border-radius:14px;background:var(--green-soft);color:var(--green);font-weight:700;font-size:17px;display:grid;place-items:center;flex:none">' +
+              initialsText +
+              "</div>" +
+              '<div class="dl-user-text"><span class="dl-user-name">' +
+              esc(displayName) +
+              '</span><span class="dl-user-email">' +
+              esc(email || "") +
+              "</span></div>";
+          }
+        }
+        function paintProfile(p, email) {
+          var profile = p || {};
+          var full = profile.full_name || "";
+          var parts = String(full).trim().split(/\s+/).filter(Boolean);
+          profileData.profile = {
+            name: full,
+            role: ACCOUNT[profile.account_type] || profile.account_type || "",
+            location: profile.location || "",
+            avatarUrl: profile.avatar_url || "",
+          };
+          profileData.personal = {
+            firstName: parts.length ? parts[0] : "",
+            lastName: parts.length > 1 ? parts.slice(1).join(" ") : "",
+            accountType: profile.account_type || "",
+            email: profile.email || email || "",
+            phone: profile.phone || "",
+            bio: profile.bio || "",
+          };
+          profileData.address = {
+            country: profile.country || "",
+            cityState: profile.city_state || "",
+            postal: profile.postal_code || "",
+            tax: profile.tax_id || "",
+          };
+          var avatarImg = $("#dl-profile-avatar-img");
+          var avatarInitials = $("#dl-profile-avatar");
+          var avatarUrl = profileData.profile.avatarUrl;
+          if (avatarImg && avatarInitials) {
+            if (avatarUrl) {
+              avatarImg.src = avatarUrl;
+              avatarImg.hidden = false;
+              avatarInitials.hidden = true;
+            } else {
+              avatarImg.hidden = true;
+              avatarInitials.hidden = false;
+              avatarInitials.textContent = (
+                parts.length
+                  ? parts[0][0] +
+                    (parts.length > 1 ? parts[parts.length - 1][0] : "")
+                  : (email || "?")[0]
+              ).toUpperCase();
+            }
+          }
+          ["profile", "personal", "address"].forEach(renderCard);
+        }
+
+        function emptyStr(v) {
+          return v == null || String(v).trim() === "" ? "\u2014" : String(v);
+        }
+
+        function deriveProfileValues() {
+          var p = profileData.personal || {};
+          var a = profileData.address || {};
+          var name = (p.firstName || "") + (p.lastName ? " " + p.lastName : "");
+          var role = p.accountType || profileData.profile.role || "";
+          var loc = [a.country, a.cityState, a.postal]
+            .filter(function (v) {
+              return v;
+            })
+            .join(", ");
+          return {
+            name: name || profileData.profile.name || "",
+            role: role,
+            location: loc || profileData.profile.location || "",
+            avatarUrl: profileData.profile.avatarUrl || "",
+          };
+        }
+
+        function renderCard(card) {
+          var el = document.querySelector('[data-card="' + card + '"]');
+          if (!el) return;
+          var values = profileData[card] || {};
+          if (card === "profile") {
+            values = deriveProfileValues();
+          }
+          // Card 1 has no .dl-profile-read wrapper, so render its
+          // header values separately. This fixes the em dashes in the
+          // profile header even though the account data has loaded.
+          if (card === "profile") {
+            el.querySelectorAll(".dl-profile-info [data-value]").forEach(
+              function (node) {
+                var key = node.getAttribute("data-value");
+                node.textContent = emptyStr(values[key]);
+              },
+            );
+          } else {
+            el.querySelectorAll(".dl-profile-read [data-value]").forEach(
+              function (node) {
+                var key = node.getAttribute("data-value");
+                node.textContent = emptyStr(values[key]);
+              },
+            );
+          }
+          el.querySelectorAll(
+            ".dl-profile-inputs [data-value], .dl-profile-edit [data-value]",
+          ).forEach(function (input) {
+            var key = input.getAttribute("data-value");
+            var v = values[key];
+            input.value = v == null ? "" : v;
+          });
+          if (card === "profile") {
+            var avatarImg = $("#dl-profile-avatar-img");
+            var avatarInitials = $("#dl-profile-avatar");
+            if (avatarImg && avatarInitials) {
+              if (values.avatarUrl) {
+                avatarImg.src = values.avatarUrl;
+                avatarImg.hidden = false;
+                avatarInitials.hidden = true;
+              } else {
+                avatarImg.hidden = true;
+                avatarInitials.hidden = false;
+              }
+            }
+          }
+        }
+
+        function openEdit(card) {
+          if (editing && editing !== card) {
+            closeEdit(editing);
+          }
+          editing = card;
+          var el = document.querySelector('[data-card="' + card + '"]');
+          if (!el) return;
+          var read = el.querySelector(".dl-profile-read");
+          var inputs =
+            el.querySelector(".dl-profile-inputs") ||
+            el.querySelector(".dl-profile-edit");
+          var btn = el.querySelector("[data-btn-edit]");
+          var saveZone = el.querySelector(".dl-edit-actions");
+          if (read) read.hidden = true;
+          if (inputs) inputs.hidden = false;
+          if (btn) btn.hidden = true;
+          if (saveZone) saveZone.hidden = false;
+          var first =
+            inputs &&
+            (inputs.querySelector("input, textarea") ||
+              inputs.querySelector("[data-btn-save]"));
+          if (first) first.focus();
+        }
+
+        function closeEdit(card) {
+          var el = document.querySelector('[data-card="' + card + '"]');
+          if (!el) return;
+          var read = el.querySelector(".dl-profile-read");
+          var inputs =
+            el.querySelector(".dl-profile-inputs") ||
+            el.querySelector(".dl-profile-edit");
+          var btn = el.querySelector("[data-btn-edit]");
+          var saveZone = el.querySelector(".dl-edit-actions");
+          if (read) read.hidden = false;
+          if (inputs) inputs.hidden = true;
+          if (btn) btn.hidden = false;
+          if (saveZone) saveZone.hidden = true;
+          editing = null;
+          renderCard(card);
+        }
+
+        function saveCard(card) {
+          var el = document.querySelector('[data-card="' + card + '"]');
+          if (!el) return;
+          var inputs =
+            el.querySelector(".dl-profile-inputs") ||
+            el.querySelector(".dl-profile-edit");
+          var values = profileData[card] || {};
+          inputs.querySelectorAll("[data-value]").forEach(function (input) {
+            var key = input.getAttribute("data-value");
+            values[key] = input.value;
+          });
+          if (card === "profile") {
+            // Write card 1 edits back to cards 2 & 3 so they stay the same.
+            var full = String(values.name || "")
+              .trim()
+              .split(/\s+/)
+              .filter(Boolean);
+            profileData.personal.firstName = full.length ? full[0] : "";
+            profileData.personal.lastName =
+              full.length > 1 ? full.slice(1).join(" ") : "";
+            profileData.personal.accountType = values.role || "";
+            profileData.address.cityState = values.location || "";
+          }
+          profileData[card] = values;
+
+          var saveBtn = el.querySelector("[data-btn-save]");
+          var originalBtnText = saveBtn ? saveBtn.textContent : "";
+          if (saveBtn) {
+            saveBtn.disabled = true;
+            saveBtn.textContent = "Saving…";
+          }
+
+          persistProfile(card).then(function (success) {
+            if (saveBtn) {
+              saveBtn.disabled = false;
+              saveBtn.textContent = originalBtnText;
+            }
+            if (success) {
+              closeEdit(card);
+              renderCard("profile");
+              toast("Changes saved successfully.");
+            } else {
+              // Keep edit mode open so the user can retry without losing input.
+              toast("Failed to save changes. Please try again.", true);
+            }
+          });
+        }
+
+        async function persistProfile(card) {
+          if (typeof sb === "undefined" || !sb) {
+            toast("Supabase is not configured.", true);
+            return false;
+          }
+          try {
+            var res = await sb.auth.getUser();
+            var id = res && res.data && res.data.user && res.data.user.id;
+            if (!id) {
+              toast("No authenticated user found.", true);
+              return false;
+            }
+
+            // Only send the fields for the card being saved. This prevents
+            // accidentally overwriting unrelated profile data (e.g. saving the
+            // Address card must not touch name, email, phone, bio, or avatar).
+            var patch = { id: id };
+
+            if (card === "address") {
+              patch.country = profileData.address.country || null;
+              patch.city_state = profileData.address.cityState || null;
+              patch.postal_code = profileData.address.postal || null;
+              patch.tax_id = profileData.address.tax || null;
+            } else if (card === "personal") {
+              patch.full_name =
+                (profileData.personal.firstName || "") +
+                  (profileData.personal.lastName
+                    ? " " + profileData.personal.lastName
+                    : "") || null;
+              patch.account_type =
+                profileData.personal.accountType || profileData.profile.role;
+              patch.email = profileData.personal.email || null;
+              patch.phone = profileData.personal.phone || null;
+              patch.bio = profileData.personal.bio || null;
+            } else if (card === "profile") {
+              patch.full_name =
+                (profileData.personal.firstName || "") +
+                  (profileData.personal.lastName
+                    ? " " + profileData.personal.lastName
+                    : "") || null;
+              patch.account_type =
+                profileData.personal.accountType || profileData.profile.role;
+              patch.location =
+                profileData.address.cityState || profileData.profile.location;
+              patch.email = profileData.personal.email || null;
+              patch.phone = profileData.personal.phone || null;
+              patch.bio = profileData.personal.bio || null;
+              patch.country = profileData.address.country || null;
+              patch.city_state = profileData.address.cityState || null;
+              patch.postal_code = profileData.address.postal || null;
+              patch.tax_id = profileData.address.tax || null;
+              patch.avatar_url = profileData.profile.avatarUrl || null;
+            }
+
+            await sb.from("profiles").upsert(patch, { onConflict: "id" });
+            return true;
+          } catch (e) {
+            console.error("Profile save failed:", e);
+            toast(
+              "Database error: " + (e && e.message ? e.message : String(e)),
+              true,
+            );
+            return false;
+          }
+        }
+        async function loadUser() {
+          try {
+            if (typeof sb === "undefined" || !sb.auth) return;
+            var res = await sb.auth.getUser();
+            var user = res && res.data && res.data.user;
+            if (!user) return;
+            var profile = null;
+            try {
+              var pr = await sb
+                .from("profiles")
+                .select("*")
+                .eq("id", user.id)
+                .maybeSingle();
+              profile = pr && pr.data;
+            } catch (e) {}
+            var name =
+              (profile && profile.full_name) ||
+              (user.user_metadata && user.user_metadata.full_name) ||
+              "";
+            paintUser(
+              name,
+              user.email,
+              profile && profile.avatar_url ? profile.avatar_url : null,
+            );
+            paintProfile(
+              profile || {
+                full_name: name,
+                email: user.email,
+                phone: user.user_metadata && user.user_metadata.phone,
+                account_type:
+                  user.user_metadata && user.user_metadata.account_type,
+              },
+              user.email,
+            );
+          } catch (e) {
+            $("#dl-user").innerHTML =
+              '<div class="dl-avatar">?</div><div class="dl-user-text"><span class="dl-user-name">Member</span></div>';
+          }
+        }
+
+        /* ---------- Editable profile actions ---------- */
+        document.addEventListener("click", function (e) {
+          var btn = e.target.closest("button");
+          if (!btn) return;
+          var card = btn.getAttribute("data-card");
+          if (!card) return;
+          if (btn.matches("[data-btn-edit]")) {
+            e.preventDefault();
+            openEdit(card);
+          } else if (btn.matches("[data-btn-save]")) {
+            e.preventDefault();
+            saveCard(card);
+          } else if (btn.matches("[data-btn-cancel]")) {
+            e.preventDefault();
+            closeEdit(card);
+          }
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && editing) {
+            closeEdit(editing);
+          }
+        });
+
+        /* ---------- Profile picture upload ---------- */
+        var pendingAvatarFile = null;
+        var pendingAvatarUrl = null;
+
+        function initAvatarUpload() {
+          var wrap = $("#dl-profile-avatar-wrap");
+          var uploadBtn = $("#dl-btn-upload-avatar");
+          var uploadZone = $("#dl-avatar-upload");
+          var fileInput = $("#dl-avatar-file");
+          var previewImg = $("#dl-avatar-preview");
+          var previewInitials = $("#dl-avatar-preview-initials");
+          var saveBtn = $("#dl-btn-save-picture");
+          var cancelBtn = $("#dl-btn-cancel-picture");
+          var removeBtn = $("#dl-btn-remove-picture");
+          var avatarImg = $("#dl-profile-avatar-img");
+          var avatarInitials = $("#dl-profile-avatar");
+
+          if (!wrap || !uploadBtn || !uploadZone || !fileInput) return;
+
+          // Clicking the portrait or its camera icon opens the portrait editor.
+          wrap.addEventListener("click", function (e) {
+            if (e.target.closest(".dl-avatar-actions")) return;
+            openAvatarDialog();
+          });
+
+          uploadBtn.addEventListener("click", function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            openAvatarDialog();
+          });
+
+          $("#dl-crop-upload").addEventListener("click", function () {
+            fileInput.click();
+          });
+
+          fileInput.addEventListener("change", function () {
+            var file = fileInput.files && fileInput.files[0];
+            if (!file) return;
+            var allowed = ["image/jpeg", "image/png", "image/webp"];
+            if (!allowed.includes(file.type)) {
+              toast(
+                "Unsupported file type. Please use JPG, PNG, or WEBP.",
+                true,
+              );
+              fileInput.value = "";
+              return;
+            }
+            if (file.size > 5 * 1024 * 1024) {
+              toast("Image too large. Maximum size is 5MB.", true);
+              fileInput.value = "";
+              return;
+            }
+            openAvatarCropper(file);
+          });
+
+          cancelBtn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            pendingAvatarFile = null;
+            pendingAvatarUrl = null;
+            URL.revokeObjectURL(previewImg.src);
+            previewImg.src = "";
+            previewImg.hidden = true;
+            previewInitials.hidden = false;
+            uploadZone.hidden = true;
+            saveBtn.hidden = true;
+            cancelBtn.hidden = true;
+            removeBtn.hidden =
+              !avatarImg.hidden && avatarImg.src ? false : true;
+            fileInput.value = "";
+          });
+
+          removeBtn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            doRemoveAvatar();
+          });
+
+          saveBtn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            if (!pendingAvatarFile) return;
+            doUploadAvatar();
+          });
+        }
+
+        /* ---------- Profile picture crop dialog ---------- */
+        var avatarCropper = null;
+        var cropObjectUrl = null;
+
+        function openAvatarDialog() {
+          var modal = $("#dl-crop-modal");
+          var image = $("#dl-crop-image");
+          var currentAvatar = $("#dl-profile-avatar-img");
+          var preview = $("#dl-crop-preview");
+          var placeholder = $("#dl-crop-placeholder");
+          if (avatarCropper) {
+            avatarCropper.destroy();
+            avatarCropper = null;
+          }
+          if (cropObjectUrl) {
+            URL.revokeObjectURL(cropObjectUrl);
+            cropObjectUrl = null;
+          }
+          image.onload = null;
+          image.removeAttribute("src");
+          image.style.display = "none";
+          placeholder.hidden = false;
+          if (currentAvatar && !currentAvatar.hidden && currentAvatar.src) {
+            image.src = currentAvatar.src;
+            image.style.display = "block";
+            placeholder.hidden = true;
+            preview.src = currentAvatar.src;
+            preview.hidden = false;
+            $("#dl-crop-preview-initials").hidden = true;
+          } else {
+            preview.removeAttribute("src");
+            preview.hidden = true;
+            $("#dl-crop-preview-initials").hidden = false;
+          }
+          $("#dl-crop-save").disabled = true;
+          $("#dl-crop-zoom").value = 0;
+          modal.classList.add("open");
+        }
+
+        function closeAvatarCropper() {
+          if (avatarCropper) {
+            avatarCropper.destroy();
+            avatarCropper = null;
+          }
+          if (cropObjectUrl) {
+            URL.revokeObjectURL(cropObjectUrl);
+            cropObjectUrl = null;
+          }
+          $("#dl-crop-modal").classList.remove("open");
+          $("#dl-crop-image").onload = null;
+          $("#dl-crop-image").removeAttribute("src");
+          $("#dl-crop-image").style.display = "none";
+          $("#dl-crop-placeholder").hidden = false;
+          $("#dl-avatar-file").value = "";
+          $("#dl-crop-save").disabled = true;
+        }
+
+        function openAvatarCropper(file) {
+          if (typeof Cropper === "undefined") {
+            toast(
+              "The photo editor could not load. Check your internet connection and try again.",
+              true,
+            );
+            $("#dl-avatar-file").value = "";
+            return;
+          }
+          var image = $("#dl-crop-image");
+          var preview = $("#dl-crop-preview");
+          var placeholder = $("#dl-crop-placeholder");
+          if (avatarCropper) {
+            avatarCropper.destroy();
+            avatarCropper = null;
+          }
+          if (cropObjectUrl) URL.revokeObjectURL(cropObjectUrl);
+          cropObjectUrl = URL.createObjectURL(file);
+          image.onload = function () {
+            image.style.display = "block";
+            placeholder.hidden = true;
+            avatarCropper = new Cropper(image, {
+              aspectRatio: 1,
+              viewMode: 1,
+              dragMode: "move",
+              autoCropArea: 0.9,
+              responsive: true,
+              background: false,
+              guides: true,
+              center: true,
+              highlight: false,
+              cropBoxMovable: true,
+              cropBoxResizable: true,
+              toggleDragModeOnDblclick: false,
+              ready: function () {
+                $("#dl-crop-save").disabled = false;
+                var canvas = avatarCropper.getCroppedCanvas({
+                  width: 120,
+                  height: 120,
+                });
+                if (canvas) {
+                  preview.src = canvas.toDataURL("image/jpeg", 0.85);
+                  preview.hidden = false;
+                  $("#dl-crop-preview-initials").hidden = true;
+                }
+              },
+              crop: function () {
+                if (!avatarCropper) return;
+                var canvas = avatarCropper.getCroppedCanvas({
+                  width: 120,
+                  height: 120,
+                });
+                if (canvas) {
+                  preview.src = canvas.toDataURL("image/jpeg", 0.85);
+                  preview.hidden = false;
+                  $("#dl-crop-preview-initials").hidden = true;
+                }
+              },
+            });
+            $("#dl-crop-zoom").value = 0;
+          };
+          image.src = cropObjectUrl;
+        }
+
+        $("#dl-crop-zoom").addEventListener("input", function () {
+          if (avatarCropper)
+            avatarCropper.zoomTo(0.5 + (Number(this.value) / 100) * 1.5);
+        });
+        $("#dl-crop-reset").addEventListener("click", function () {
+          if (avatarCropper) avatarCropper.reset();
+          $("#dl-crop-zoom").value = 0;
+        });
+        $("#dl-crop-close").addEventListener("click", closeAvatarCropper);
+        $("#dl-crop-cancel").addEventListener("click", closeAvatarCropper);
+        $("#dl-crop-modal").addEventListener("click", function (e) {
+          if (e.target === this) closeAvatarCropper();
+        });
+        document.addEventListener("keydown", function (e) {
+          if (
+            e.key === "Escape" &&
+            $("#dl-crop-modal").classList.contains("open")
+          )
+            closeAvatarCropper();
+        });
+        $("#dl-crop-save").addEventListener("click", function () {
+          if (!avatarCropper) return;
+          var button = this;
+          button.disabled = true;
+          button.textContent = "Preparing…";
+          avatarCropper
+            .getCroppedCanvas({
+              width: 600,
+              height: 600,
+              imageSmoothingEnabled: true,
+              imageSmoothingQuality: "high",
+              fillColor: "#ffffff",
+            })
+            .toBlob(
+              function (blob) {
+                button.disabled = false;
+                button.textContent = "Save";
+                if (!blob) {
+                  toast(
+                    "Could not crop this image. Please try another photo.",
+                    true,
+                  );
+                  return;
+                }
+                pendingAvatarFile = new File(
+                  [blob],
+                  "profile-" + Date.now() + ".jpg",
+                  {
+                    type: "image/jpeg",
+                    lastModified: Date.now(),
+                  },
+                );
+                closeAvatarCropper();
+                doUploadAvatar();
+              },
+              "image/jpeg",
+              0.9,
+            );
+        });
+
+        async function doUploadAvatar() {
+          if (!pendingAvatarFile) return;
+          var saveBtn = $("#dl-btn-save-picture");
+          var originalText = saveBtn.textContent;
+          saveBtn.disabled = true;
+          saveBtn.textContent = "Uploading…";
+
+          try {
+            var res = await sb.auth.getUser();
+            var id = res && res.data && res.data.user && res.data.user.id;
+            if (!id) {
+              toast("No authenticated user found.", true);
+              saveBtn.disabled = false;
+              saveBtn.textContent = originalText;
+              return;
+            }
+
+            var fileExt =
+              pendingAvatarFile.type === "image/png"
+                ? "png"
+                : pendingAvatarFile.type === "image/webp"
+                  ? "webp"
+                  : "jpg";
+            var uniqueName =
+              id +
+              "/" +
+              Date.now() +
+              "-" +
+              Math.random().toString(36).substring(2, 10) +
+              "." +
+              fileExt;
+
+            // Upload to Supabase Storage
+            var { data: uploadData, error: uploadError } = await sb.storage
+              .from("profile-pictures")
+              .upload(uniqueName, pendingAvatarFile, {
+                cacheControl: "3600",
+                upsert: false,
+              });
+
+            if (uploadError) {
+              throw uploadError;
+            }
+
+            // Get public URL
+            var { data: urlData } = sb.storage
+              .from("profile-pictures")
+              .getPublicUrl(uniqueName);
+            var publicUrl = urlData.publicUrl;
+
+            // Update profile record
+            var { error: dbError } = await sb
+              .from("profiles")
+              .upsert({ id: id, avatar_url: publicUrl }, { onConflict: "id" });
+
+            if (dbError) {
+              throw dbError;
+            }
+
+            // Update UI immediately
+            profileData.profile.avatarUrl = publicUrl;
+            var avatarImg = $("#dl-profile-avatar-img");
+            var avatarInitials = $("#dl-profile-avatar");
+            if (avatarImg && avatarInitials) {
+              avatarImg.src = publicUrl;
+              avatarImg.hidden = false;
+              avatarInitials.hidden = true;
+            }
+
+            // Update sidebar avatar
+            updateSidebarAvatar(publicUrl);
+
+            // Clear upload UI
+            pendingAvatarFile = null;
+            pendingAvatarUrl = null;
+            URL.revokeObjectURL($("#dl-avatar-preview").src);
+            $("#dl-avatar-preview").src = "";
+            $("#dl-avatar-preview").hidden = true;
+            $("#dl-avatar-preview-initials").hidden = false;
+            $("#dl-avatar-upload").hidden = true;
+            $("#dl-btn-save-picture").hidden = true;
+            $("#dl-btn-cancel-picture").hidden = true;
+            $("#dl-btn-remove-picture").hidden = false;
+            $("#dl-avatar-file").value = "";
+
+            saveBtn.disabled = false;
+            saveBtn.textContent = originalText;
+            toast("Profile picture updated.");
+          } catch (e) {
+            console.error("Avatar upload failed:", e);
+            toast(
+              "Upload failed: " + (e && e.message ? e.message : String(e)),
+              true,
+            );
+            saveBtn.disabled = false;
+            saveBtn.textContent = originalText;
+          }
+        }
+
+        async function doRemoveAvatar() {
+          try {
+            var res = await sb.auth.getUser();
+            var id = res && res.data && res.data.user && res.data.user.id;
+            if (!id) {
+              toast("No authenticated user found.", true);
+              return;
+            }
+
+            // Clear avatar_url in profiles
+            var { error: dbError } = await sb
+              .from("profiles")
+              .upsert({ id: id, avatar_url: null }, { onConflict: "id" });
+
+            if (dbError) {
+              throw dbError;
+            }
+
+            // Update UI
+            profileData.profile.avatarUrl = "";
+            var avatarImg = $("#dl-profile-avatar-img");
+            var avatarInitials = $("#dl-profile-avatar");
+            if (avatarImg && avatarInitials) {
+              avatarImg.hidden = true;
+              avatarInitials.hidden = false;
+            }
+
+            // Update sidebar avatar
+            updateSidebarAvatar(null);
+
+            // Clear upload UI
+            pendingAvatarFile = null;
+            pendingAvatarUrl = null;
+            $("#dl-avatar-preview").src = "";
+            $("#dl-avatar-preview").hidden = true;
+            $("#dl-avatar-preview-initials").hidden = false;
+            $("#dl-avatar-upload").hidden = true;
+            $("#dl-btn-save-picture").hidden = true;
+            $("#dl-btn-cancel-picture").hidden = true;
+            $("#dl-btn-remove-picture").hidden = true;
+            $("#dl-avatar-file").value = "";
+
+            toast("Profile picture removed.");
+          } catch (e) {
+            console.error("Avatar removal failed:", e);
+            toast(
+              "Failed to remove picture: " +
+                (e && e.message ? e.message : String(e)),
+              true,
+            );
+          }
+        }
+
+        function updateSidebarAvatar(avatarUrl) {
+          var sidebarUser = $("#dl-user");
+          if (!sidebarUser) return;
+          var nameEl = sidebarUser.querySelector(".dl-user-name");
+          var emailEl = sidebarUser.querySelector(".dl-user-email");
+          var displayName = nameEl ? nameEl.textContent : "Member";
+          var email = emailEl ? emailEl.textContent : "";
+          paintUser(displayName, email, avatarUrl);
+        }
+
+        initAvatarUpload();
+
+        route();
+        doRefresh();
+        loadUser();
+      })();
     </script>
   </body>
 </html>

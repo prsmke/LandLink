@@ -13,13 +13,28 @@
    const u=await llUser();if(!u){location.href='login.html';return null;}
    const p=await llProfile();
    if(admin&&p.role!=='admin'){alert('Administrator access required.');location.href='dashboard.html';return null;}
-   if(approved&&p.account_status!=='approved'&&p.role!=='admin'){
-    document.body.innerHTML=`<main style="max-width:600px;margin:12vh auto;padding:30px;font:16px Arial"><h1>Account ${llEscape(p.account_status)}</h1><p>Your account must be approved by the LandLink administrator before you can use the member dashboard.</p><button id="pending-logout">Log out</button></main>`;
-    document.querySelector('#pending-logout').onclick=async()=>{await sb.auth.signOut();location.href='login.html';};return null;
-   }
+    if(approved&&p.account_status!=='approved'&&p.role!=='admin'){
+     const status = p.account_status === 'rejected' ? 'DISABLED' : (p.account_status === 'pending' ? 'PENDING APPROVAL' : p.account_status.toUpperCase());
+     const statusColor = p.account_status === 'rejected' ? '#b42318' : '#9a6700';
+     document.body.innerHTML=`
+      <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f5f6f5;padding:24px">
+       <div style="background:#fff;border:1px solid #e3e8e4;border-radius:14px;padding:32px 28px;max-width:440px;width:100%;text-align:center;box-shadow:0 4px 14px rgba(20,35,26,0.05)">
+        <div style="width:48px;height:48px;border-radius:50%;background:#fdecea;color:${statusColor};display:inline-flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:16px">${p.account_status === 'rejected' ? '✕' : '⏳'}</div>
+        <h1 style="font:700 20px 'DM Sans',system-ui,sans-serif;color:#14231a;margin:0 0 8px 0">Account ${status}</h1>
+        <p style="color:#5f6f66;font-size:14px;line-height:1.5;margin:0 0 22px 0">${p.account_status === 'rejected'
+          ? 'Your account has been disabled by the LandLink administrator. You cannot access the member dashboard until this is resolved.'
+          : 'Your account is pending approval by the LandLink administrator. Please wait before accessing the member dashboard.'
+        }</p>
+        <button id="account-status-logout" style="background:#14231a;color:#fff;border:none;border-radius:10px;padding:12px 24px;font:600 14px 'DM Sans',system-ui,sans-serif;cursor:pointer;width:100%">Log out</button>
+       </div>
+      </div>
+     `;
+     document.querySelector('#account-status-logout').onclick=async()=>{await sb.auth.signOut();location.href='login.html';};return null;
+    }
    return {user:u,profile:p};
   }catch(e){alert(e.message);return null;}
  };
  window.llLogout=async()=>{if(sb)await sb.auth.signOut();location.href='index.html';};
+window.$t=(sel,text)=>{const el=document.querySelector(sel);if(el)el.textContent=text;};
 window.togglePw=function(btn){const input=btn.previousElementSibling;const isPassword=input.type==='password';input.type=isPassword?'text':'password';const open=btn.querySelector('.eye-open');const closed=btn.querySelector('.eye-closed');if(open)open.style.display=isPassword?'none':'block';if(closed)closed.style.display=isPassword?'block':'none';};document.addEventListener('click',e=>{if(!e.target.closest('.menu-toggle')&&!e.target.closest('nav')){document.querySelectorAll('nav').forEach(n=>n.classList.remove('open'));}});document.querySelectorAll('nav a,nav button:not(.menu-toggle)').forEach(el=>el.addEventListener('click',()=>{document.querySelectorAll('nav').forEach(n=>n.classList.remove('open'));}));
 })();

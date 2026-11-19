@@ -18,6 +18,8 @@
   const nameEl = $("#chat-name");
   const subEl = $("#chat-sub");
 
+  if (!messagesEl || !inputEl || !sendBtn || !statusEl || !nameEl || !subEl) return;
+
   let inquiryId = null;
   let currentSender = null; // 'owner' or 'admin'
   let viewRole = null;      // 'admin' or 'owner' — determines whether client msgs are shown

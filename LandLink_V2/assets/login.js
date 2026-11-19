@@ -12,7 +12,7 @@
   const statusEl = document.querySelector("#status");
   const submitBtn = document.querySelector("#login-btn");
 
-  if (!form) return;
+  if (!form || !statusEl || !submitBtn) return;
 
   /**
    * After successful login, redirect back to the page the user was trying to
@@ -57,10 +57,21 @@
     if (msg.includes("rate limit") || msg.includes("too many requests")) {
       return "Too many attempts. Please wait a few minutes before trying again.";
     }
-    if (msg.includes("network") || msg.includes("fetch")) {
-      return "Network error. Please check your connection and try again.";
+    if (msg.includes("network") || msg.includes("fetch") || msg.includes("failed to fetch")) {
+      return "Unable to connect to the authentication service. Please check your internet connection and verify the Supabase URL in assets/config.js is correct.";
     }
     return error.message || "An unexpected error occurred. Please try again.";
+  }
+
+  async function checkConnection() {
+    if (!window.sb) return false;
+    try {
+      // A lightweight request to verify Supabase is reachable.
+      await window.sb.auth.getSession();
+      return true;
+    } catch (err) {
+      return false;
+    }
   }
 
   function validateForm() {
@@ -70,7 +81,8 @@
 
     [email, password].forEach((field) => {
       field.classList.remove("error");
-      const prevErr = field.parentElement.querySelector(".field-error");
+      const parent = field.closest("label") || field.parentElement;
+      const prevErr = parent.querySelector(".field-error");
       if (prevErr) prevErr.remove();
     });
 
@@ -95,7 +107,8 @@
     const span = document.createElement("span");
     span.className = "field-error";
     span.textContent = message;
-    field.parentElement.appendChild(span);
+    const parent = field.closest("label") || field.parentElement;
+    parent.appendChild(span);
   }
 
   async function handleSubmit(e) {
@@ -106,7 +119,15 @@
     }
 
     if (!window.sb) {
-      showError("Authentication service is not available. Please try again later.");
+      showError("Authentication service is not initialized. Check that assets/config.js contains a valid Supabase URL and anon key.");
+      return;
+    }
+
+    // Pre-flight connection check so users get a clear message before typing credentials.
+    const connected = await checkConnection();
+    if (!connected) {
+      showError("Unable to reach the authentication server. Please verify your internet connection and that the Supabase project URL in assets/config.js is correct.");
+      resetButton();
       return;
     }
 

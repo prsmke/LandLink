@@ -1,6 +1,18 @@
 -- LandLink production schema for Supabase. Run in SQL Editor as project owner.
 create extension if not exists pgcrypto;
 create table if not exists public.profiles (id uuid primary key references auth.users(id) on delete cascade, full_name text, email text, phone text, account_type text not null default 'buyer' check(account_type in ('buyer','seller','both')), role text not null default 'user' check(role in ('user','admin')), account_status text not null default 'pending' check(account_status in ('pending','approved','rejected')), created_at timestamptz not null default now(), updated_at timestamptz not null default now());
+
+
+-- Profile fields used by the LandLink member profile editor.
+alter table public.profiles
+  add column if not exists bio text,
+  add column if not exists location text,
+  add column if not exists country text,
+  add column if not exists city_state text,
+  add column if not exists postal_code text,
+  add column if not exists tax_id text,
+  add column if not exists avatar_url text;
+
 create or replace function public.handle_new_user() returns trigger language plpgsql security definer set search_path=public as $$ begin insert into public.profiles(id,full_name,email,phone,account_type) values(new.id,coalesce(new.raw_user_meta_data->>'full_name',''),new.email,new.raw_user_meta_data->>'phone',coalesce(new.raw_user_meta_data->>'account_type','buyer')) on conflict(id) do nothing; return new; end; $$;
 drop trigger if exists on_auth_user_created on auth.users; create trigger on_auth_user_created after insert on auth.users for each row execute procedure public.handle_new_user();
 create or replace function public.is_admin() returns boolean language sql stable security definer set search_path=public as $$ select exists(select 1 from public.profiles where id=auth.uid() and role='admin' and account_status='approved'); $$;
@@ -56,16 +68,8 @@ $$;
 revoke all on function public.admin_delete_user(uuid) from public;
 grant execute on function public.admin_delete_user(uuid) to authenticated;
 
--- Sample data: 1 owner profile + 3 sample listings (editable in Admin > Listings)
-insert into public.profiles (id, full_name, email, phone, account_type, role, account_status) values
-('f1a40a72-d3da-4253-9113-9b10a0ac5e68', 'James Calipes', 'activatedknight765@gmail.com', '+63 912 345 6789', 'seller', 'user', 'approved')
-on conflict (id) do nothing;
-
-insert into public.listings (owner_id, title, location, map_url, price, area_sqm, listing_kind, land_type, description, details, image_url, status) values
-('f1a40a72-d3da-4253-9113-9b10a0ac5e68', '500 sqm Residential Lot', 'Matina, Davao City', 'https://maps.google.com/', 2500000, 500, 'sale', 'Residential', 'A residential lot in a convenient Davao City location.', '{"legal_status":"Clean","title_type":"Clean title","payment_reference":"Full cash"}', null, 'approved'),
-('f1a40a72-d3da-4253-9113-9b10a0ac5e68', '2 Hectare Farm Land', 'Calinan, Davao City', 'https://maps.google.com/', 15000, 20000, 'lease', 'Agricultural', 'Spacious agricultural property suitable for farming projects.', '{"lease_min_duration":"12 months","lease_max_duration":"60 months","lease_rate":"15000","lease_rate_period":"month","lease_payment":"Monthly, payable in advance","permitted_land_use":"Agriculture","tenant_can_build":"Negotiable","construction_type":"Temporary structures only","security_deposit":"30000","advance_lease":"15000"}', null, 'pending'),
-('f1a40a72-d3da-4253-9113-9b10a0ac5e68', 'Commercial Lot Along Highway', 'Toril, Davao City', 'https://maps.google.com/', 40000, 300, 'rent', 'Commercial', 'Commercial lot along a major road with potential for a business site.', '{"rental_rate_month":"40000","rental_period":"Minimum 12 months","allowed_uses":"Retail, office, food business"}', null, 'pending');
-
+-- Demo rows are intentionally not inserted by the production schema.
+-- Create real users through Supabase Auth, then add listings from the member dashboard.
 
 -- ===== Admin permissions fix (listings + image uploads) =====
 drop policy if exists "admin create listing" on public.listings;
@@ -74,3 +78,6 @@ drop policy if exists "admin upload property images" on storage.objects;
 create policy "admin upload property images" on storage.objects for insert to authenticated with check(bucket_id='property-images' and public.is_admin());
 drop policy if exists "admin update property images" on storage.objects;
 create policy "admin update property images" on storage.objects for update to authenticated using(bucket_id='property-images' and public.is_admin()) with check(bucket_id='property-images' and public.is_admin());
+-- Allow property owners to remove inquiries attached to their own listings.
+drop policy if exists "owner delete inquiries for own listings" on public.inquiries;
+create policy "owner delete inquiries for own listings" on public.inquiries for delete to authenticated using(exists(select 1 from public.listings where listings.id=inquiries.listing_id and listings.owner_id=auth.uid()));

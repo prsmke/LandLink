@@ -11,6 +11,13 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="assets/style.css" />
+    <link rel="stylesheet" href="assets/responsive.css" />
+    <style>
+      /* Hide body content until auth check completes to prevent flash */
+      body.auth-loading {
+        visibility: hidden;
+      }
+    </style>
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css"
@@ -281,8 +288,8 @@
       }
       .dl-content {
         padding: 32px 32px 56px;
-        max-width: 1240px;
         width: 100%;
+        flex: 1;
       }
       .dl-scrim {
         display: none;
@@ -1239,6 +1246,296 @@
           grid-template-columns: 1fr;
         }
       }
+      @media (max-width: 900px) {
+        .dl-sidebar {
+          transform: translateX(-100%);
+          box-shadow: none;
+        }
+        .dl-app.nav-open .dl-sidebar {
+          transform: translateX(0);
+          box-shadow: 0 0 40px rgba(0, 0, 0, 0.25);
+        }
+        .dl-app.nav-open .dl-scrim {
+          display: block;
+          position: fixed;
+          inset: 0;
+          background: rgba(10, 20, 14, 0.45);
+          z-index: 55;
+        }
+        .dl-main-wrap {
+          margin-left: 0;
+        }
+        .dl-burger {
+          display: grid;
+        }
+        .dl-topbar {
+          padding: 0 16px;
+        }
+        .dl-content {
+          padding: 22px 16px 48px;
+        }
+        .dl-title {
+          font-size: 26px !important;
+        }
+        .dl-card {
+          padding: 18px;
+        }
+        .dl-two {
+          grid-template-columns: 1fr;
+        }
+        .dl-app .member-list {
+          grid-template-columns: 1fr;
+        }
+        .dl-skel-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* Tablet — tighter spacing, two-column where possible */
+      @media (min-width: 768px) and (max-width: 991px) {
+        .dl-content {
+          padding: 26px 24px 52px;
+        }
+        .dl-card {
+          padding: 20px;
+        }
+        .dl-stats {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .dl-fields {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 20px 16px;
+          padding: 14px 20px;
+        }
+        .dl-profile-head {
+          padding: 16px 20px;
+          gap: 14px;
+        }
+        .dl-avatar-initials,
+        .dl-profile-avatar-img {
+          width: 64px;
+          height: 64px;
+        }
+        .dl-profile-name {
+          font-size: 17px;
+        }
+        .dl-btn-upload-avatar {
+          width: 24px;
+          height: 24px;
+          bottom: 2px;
+          right: 2px;
+        }
+        .dl-btn-upload-avatar svg {
+          width: 12px;
+          height: 12px;
+        }
+        .dl-password-row {
+          padding: 16px 20px 32px 20px;
+          gap: 16px;
+        }
+        .dl-password-title {
+          font-size: 17px;
+        }
+      }
+
+      /* Mobile — single column, stacked elements, tap-friendly targets */
+      @media (max-width: 767px) {
+        .dl-content {
+          padding: 16px 16px 40px;
+        }
+        .dl-card {
+          padding: 16px;
+          margin: 0 0 16px;
+        }
+        .dl-card-head {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 10px;
+        }
+        .dl-card-head h2 {
+          font-size: 17px !important;
+        }
+        .dl-stats {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 12px;
+          margin-bottom: 20px;
+        }
+        .dl-stat {
+          padding: 14px 16px;
+        }
+        .dl-stat h2 {
+          font-size: 26px !important;
+        }
+        .dl-fields {
+          grid-template-columns: 1fr;
+          gap: 16px;
+          padding: 12px 16px;
+        }
+        .dl-profile-head {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 12px;
+          padding: 16px;
+          border-bottom: 1px solid var(--line);
+        }
+        .dl-profile-actions {
+          margin-left: 0;
+          width: 100%;
+          justify-content: space-between;
+        }
+        .dl-avatar-initials,
+        .dl-profile-avatar-img {
+          width: 64px;
+          height: 64px;
+        }
+        .dl-profile-name {
+          font-size: 17px;
+        }
+        .dl-profile-role,
+        .dl-profile-location {
+          font-size: 12px;
+        }
+        .dl-btn-upload-avatar {
+          width: 24px;
+          height: 24px;
+          bottom: 2px;
+          right: 2px;
+        }
+        .dl-btn-upload-avatar svg {
+          width: 12px;
+          height: 12px;
+        }
+        .dl-profile-inputs,
+        .dl-profile-edit {
+          padding: 12px 16px 16px;
+          gap: 8px;
+        }
+        .dl-profile-inputs input,
+        .dl-profile-edit input,
+        .dl-profile-edit textarea {
+          padding: 10px 12px;
+          font-size: 16px;
+        }
+        .dl-password-card {
+          margin-top: 12px;
+        }
+        .dl-password-row {
+          flex-direction: column;
+          gap: 16px;
+          padding: 16px 16px 32px 16px;
+        }
+        .dl-password-title {
+          font-size: 17px;
+        }
+        .dl-password-desc {
+          font-size: 13px;
+        }
+        .dl-btn-change {
+          width: 100%;
+          justify-content: center;
+          padding: 12px 18px;
+          font-size: 15px;
+        }
+        .dl-edit-actions {
+          flex-direction: column;
+          gap: 8px;
+        }
+        .dl-edit-actions .dl-btn-save,
+        .dl-edit-actions .dl-btn-cancel {
+          width: 100%;
+          justify-content: center;
+        }
+        .dl-burger {
+          display: grid;
+        }
+        .dl-app .member-item img {
+          height: 140px;
+        }
+        .dl-app .button {
+          width: 100%;
+          text-align: center;
+        }
+        .dl-topbar {
+          padding: 0 14px;
+          height: 64px;
+        }
+        .dl-main-wrap {
+          margin-left: 0;
+        }
+        .dl-sidebar {
+          width: 260px;
+        }
+        .dl-nav a {
+          font-size: 14px;
+          padding: 12px 14px;
+        }
+        .dl-user {
+          padding: 14px 16px;
+          min-height: auto;
+        }
+        .dl-avatar {
+          width: 44px;
+          height: 44px;
+          font-size: 15px;
+        }
+        .dl-user-name {
+          font-size: 14px;
+        }
+        .dl-user-email {
+          font-size: 12px;
+        }
+      }
+
+      /* Small mobile */
+      @media (max-width: 575px) {
+        .dl-content {
+          padding: 12px 12px 32px;
+        }
+        .dl-card {
+          padding: 14px;
+        }
+        .dl-card-head h2 {
+          font-size: 16px !important;
+        }
+        .dl-stats {
+          grid-template-columns: 1fr;
+        }
+        .dl-stat h2 {
+          font-size: 24px !important;
+        }
+        .dl-fields {
+          gap: 12px;
+          padding: 10px 14px;
+        }
+        .dl-profile-head {
+          padding: 14px;
+        }
+        .dl-avatar-initials,
+        .dl-profile-avatar-img {
+          width: 56px;
+          height: 56px;
+        }
+        .dl-profile-name {
+          font-size: 16px;
+        }
+        .dl-password-row {
+          padding: 14px 14px 28px 14px;
+        }
+        .dl-password-title {
+          font-size: 16px;
+        }
+        .dl-btn-change {
+          padding: 10px 16px;
+          font-size: 14px;
+        }
+        .dl-app .member-item img {
+          height: 120px;
+        }
+        .dl-sidebar {
+          width: 240px;
+        }
+      }
+
       @media (prefers-reduced-motion: reduce) {
         .dl-sidebar,
         .dl-skel {
@@ -1260,6 +1557,56 @@
       }
       .dl-crop-modal.open {
         display: flex;
+      }
+      /* Make profile card header, 2-column fields, and password row wrap cleanly */
+      .dl-profile-card .dl-card-head {
+        padding: 18px 24px 0;
+      }
+
+      @media (max-width: 680px) {
+        .dl-fields {
+          grid-template-columns: 1fr;
+          gap: 16px;
+          padding: 16px;
+        }
+
+        .dl-profile-head {
+          flex-wrap: wrap;
+          padding: 16px;
+        }
+
+        .dl-profile-actions {
+          margin-left: 0;
+          width: 100%;
+          justify-content: flex-start;
+        }
+
+        .dl-password-row {
+          flex-direction: column;
+          align-items: stretch;
+          gap: 14px;
+          padding: 18px 16px;
+        }
+
+        .dl-btn-change {
+          width: 100%;
+          justify-content: center;
+        }
+
+        .dl-stats {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 12px;
+        }
+      }
+      .dl-content {
+        padding: 32px 32px 56px;
+        width: 100%;
+        flex: 1; /* Allows content to fluidly expand and fill all available screen space */
+      }
+      @media (max-width: 400px) {
+        .dl-stats {
+          grid-template-columns: 1fr;
+        }
       }
       .dl-crop-dialog {
         width: min(900px, 100%);
@@ -1470,7 +1817,7 @@
       }
     </style>
   </head>
-  <body class="dl-body">
+  <body class="dl-body auth-loading">
     <div class="dl-app" id="dl-app">
       <!-- ================= Sidebar ================= -->
       <aside class="dl-sidebar" id="dl-sidebar" aria-label="Member navigation">
@@ -2150,7 +2497,7 @@
 
     <!-- UI only: view switching, drawer, badges, previews, toasts. No data logic is changed. -->
     <script>
-      (function () {
+      (async function () {
         var $ = function (s, r) {
           return (r || document).querySelector(s);
         };
@@ -2159,6 +2506,13 @@
             (r || document).querySelectorAll(s),
           );
         };
+
+        // Reveal page content immediately so the auth notice is visible
+        document.body.classList.remove("auth-loading");
+
+        // Block rejected/pending users from accessing the member dashboard
+        const auth = await llGuard({ approved: true });
+        if (!auth) return;
 
         var app = $("#dl-app");
         var views = $$("[data-view]");
@@ -2532,7 +2886,7 @@
           var p = profileData.personal || {};
           var a = profileData.address || {};
           var name = (p.firstName || "") + (p.lastName ? " " + p.lastName : "");
-          var role = p.accountType || profileData.profile.role || "";
+          var role = profileData.profile.role || p.accountType || "";
           var loc = [a.country, a.cityState, a.postal]
             .filter(function (v) {
               return v;
@@ -2767,21 +3121,27 @@
               (profile && profile.full_name) ||
               (user.user_metadata && user.user_metadata.full_name) ||
               "";
-            paintUser(
-              name,
-              user.email,
-              profile && profile.avatar_url ? profile.avatar_url : null,
-            );
-            paintProfile(
-              profile || {
-                full_name: name,
-                email: user.email,
-                phone: user.user_metadata && user.user_metadata.phone,
-                account_type:
-                  user.user_metadata && user.user_metadata.account_type,
-              },
-              user.email,
-            );
+            try {
+              paintUser(
+                name,
+                user.email,
+                profile && profile.avatar_url ? profile.avatar_url : null,
+              );
+            } catch (e) {}
+            try {
+              paintProfile(
+                profile || {
+                  full_name: name,
+                  email: user.email,
+                  phone: user.user_metadata && user.user_metadata.phone,
+                  account_type:
+                    user.user_metadata && user.user_metadata.account_type,
+                },
+                user.email,
+              );
+            } catch (e) {
+              console.error("paintProfile failed:", e);
+            }
           } catch (e) {
             $("#dl-user").innerHTML =
               '<div class="dl-avatar">?</div><div class="dl-user-text"><span class="dl-user-name">Member</span></div>';

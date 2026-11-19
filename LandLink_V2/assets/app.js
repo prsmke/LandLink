@@ -20,6 +20,7 @@
       return d;
     }
   };
+
   const money = (n) =>
     new Intl.NumberFormat("en-PH", {
       style: "currency",
@@ -93,6 +94,8 @@
     },
   ];
   let dbListings = [];
+  const ITEMS_PER_PAGE = 6;
+  let currentPage = 1;
   function listings() {
     const live = dbListings.filter((x) => x.status === "approved");
     return live.length ? live : seeds;
@@ -191,10 +194,75 @@
         (!kind || x.listing_kind === kind) &&
         (!land || x.land_type === land),
     );
-    $("#property-grid").innerHTML = items.map(card).join("");
-    $("#result-count").textContent =
-      `${items.length} propert${items.length === 1 ? "y" : "ies"}`;
+
+    const totalPages = Math.ceil(items.length / ITEMS_PER_PAGE);
+    const start = (currentPage - 1) * ITEMS_PER_PAGE;
+    const pageItems = items.slice(start, start + ITEMS_PER_PAGE);
+
+    $("#property-grid").innerHTML = pageItems.map(card).join("");
+    window.$t("#result-count", `${items.length} propert${items.length === 1 ? "y" : "ies"}`);
     $("#empty-state").classList.toggle("hidden", items.length > 0);
+
+    const pagination = $("#pagination");
+    if (items.length <= ITEMS_PER_PAGE) {
+      pagination.innerHTML = "";
+      pagination.hidden = true;
+    } else {
+      pagination.hidden = false;
+      pagination.innerHTML = renderPagination(totalPages);
+      setupPaginationListeners(totalPages);
+    }
+  }
+
+  function renderPagination(totalPages) {
+    const buttons = [];
+    const isMobile = window.innerWidth < 768;
+    const pageWindow = isMobile ? 1 : 2; // pages shown around current on each side
+
+    // Prev
+    buttons.push(
+      `<button class="pagination-btn" data-page="${currentPage - 1}" ${
+        currentPage === 1 ? "disabled" : ""
+      }>Prev</button>`,
+    );
+
+    // Page numbers (show around current, fewer on mobile)
+    let startPage = Math.max(1, currentPage - pageWindow);
+    let endPage = Math.min(totalPages, startPage + pageWindow * 2);
+    if (endPage - startPage < pageWindow * 2) {
+      startPage = Math.max(1, endPage - pageWindow * 2);
+    }
+
+    for (let i = startPage; i <= endPage; i++) {
+      buttons.push(
+        `<button class="pagination-btn${i === currentPage ? " active" : ""}" data-page="${i}">${i}</button>`,
+      );
+    }
+
+    // Next
+    buttons.push(
+      `<button class="pagination-btn" data-page="${currentPage + 1}" ${
+        currentPage === totalPages ? "disabled" : ""
+      }>Next</button>`,
+    );
+
+    return buttons.join("");
+  }
+
+  function setupPaginationListeners(totalPages) {
+    const pagination = $("#pagination");
+    pagination.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-page]");
+      if (!btn || btn.disabled) return;
+
+      const newPage = Number(btn.dataset.page);
+      if (newPage < 1 || newPage > totalPages || newPage === currentPage)
+        return;
+
+      currentPage = newPage;
+      render();
+      $("#listings").scrollIntoView({ behavior: "smooth" });
+    });
   }
   function openDetails(id, inquire = false) {
     const x = listings().find((p) => String(p.id) === String(id));
@@ -208,7 +276,7 @@
     $("#detail-inquire").addEventListener("click", async () => {
       // Require login before allowing an inquiry to be submitted
       if (!window.llReady) {
-        $("#detail-status").textContent = "Connect Supabase to send inquiries.";
+        window.$t("#detail-status", "Connect Supabase to send inquiries.");
         return;
       }
       const { data: session } = await sb.auth.getUser();
@@ -248,8 +316,23 @@
     render();
     $("#search-form").addEventListener("submit", (e) => {
       e.preventDefault();
+      currentPage = 1;
       render();
       $("#listings").scrollIntoView({ behavior: "smooth" });
+    });
+    // Reset page when any filter input changes
+    ["search-input", "kind-filter", "land-filter"].forEach((id) => {
+      const el = $("#" + id);
+      if (el) {
+        el.addEventListener("input", () => {
+          currentPage = 1;
+          render();
+        });
+        el.addEventListener("change", () => {
+          currentPage = 1;
+          render();
+        });
+      }
     });
     $("#property-grid").addEventListener("click", (e) => {
       const b = e.target.closest("[data-details],[data-inquire]");

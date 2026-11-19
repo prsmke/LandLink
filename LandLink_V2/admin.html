@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>LandLink Admin</title>
     <link rel="stylesheet" href="assets/style.css" />
+    <link rel="stylesheet" href="assets/responsive.css" />
     <style>
       .admin-panel {
         background: #fff;
@@ -102,6 +103,52 @@
       .modal .button {
         margin-top: 12px;
       }
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 12px;
+      }
+
+      .table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .admin-table {
+        min-width: 640px;
+      }
+
+      #add-listing-form,
+      #edit-listing-form,
+      #edit-user-form {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 12px;
+      }
+
+      #add-listing-form .wide,
+      #edit-listing-form .wide,
+      #add-extras,
+      #edit-extras {
+        grid-column: 1 / -1;
+      }
+
+      @media (max-width: 600px) {
+        .admin-panel {
+          padding: 14px;
+        }
+        .admin-tabs button {
+          flex: 1 1 auto;
+          text-align: center;
+        }
+        .modal {
+          padding: 10px;
+        }
+        .modal-content {
+          padding: 16px;
+        }
+      }
     </style>
   </head>
   <body>
@@ -160,7 +207,10 @@
             <thead>
               <tr>
                 <th>User</th>
+                <th>Avatar</th>
                 <th>Contact</th>
+                <th>Address</th>
+                <th>TAX ID</th>
                 <th>Account</th>
                 <th>Status</th>
                 <th>Actions</th>
@@ -199,6 +249,7 @@
             <tbody id="listings-body"></tbody>
           </table>
         </div>
+        <nav class="pagination" id="admin-listings-pagination" aria-label="Admin listings pages"></nav>
       </section>
       <section class="admin-panel panel" id="inquiries">
         <h2>Inquiries</h2>

@@ -1,0 +1,294 @@
+/* ========================================================================
+   LandLink Responsive CSS
+   Applied after assets/style.css on every page
+   ======================================================================== */
+
+/* Base reset */
+html,
+body {
+  overflow-x: hidden;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Fluid images and media */
+img,
+picture,
+video,
+iframe,
+embed,
+object {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Fluid containers */
+.container {
+  width: min(1200px, calc(100% - 24px));
+  margin: 0 auto;
+  padding: 0 12px;
+}
+
+/* Fluid grids */
+.property-grid,
+.feature-row {
+  display: grid;
+  gap: 16px;
+  width: 100%;
+}
+
+/* ===== Topbar navigation mobile dropdown (< 860px) ===== */
+.topbar nav {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.topbar .menu-toggle {
+  display: none;
+  background: transparent;
+  border: 1px solid #d5ddd7;
+  border-radius: 8px;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+.topbar .menu-toggle svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: #14231a;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (max-width: 859px) {
+  .topbar .menu-toggle {
+    display: inline-flex;
+  }
+  .topbar nav {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: #fff;
+    border: 1px solid #e3e8e4;
+    border-top: none;
+    border-radius: 0 0 12px 12px;
+    flex-direction: column;
+    padding: 16px;
+    gap: 10px;
+    box-shadow: 0 8px 24px rgba(20, 35, 26, 0.08);
+    z-index: 50;
+    display: none;
+  }
+  .topbar nav.open {
+    display: flex;
+  }
+  .topbar nav a,
+  .topbar nav .button,
+  .topbar nav button {
+    width: 100%;
+    text-align: left;
+    justify-content: flex-start;
+    padding: 10px 12px;
+  }
+}
+
+/* ===== Search bar responsive columns ===== */
+.searchbar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  width: 100%;
+}
+.searchbar input,
+.searchbar select,
+.searchbar button {
+  min-width: 0;
+}
+@media (max-width: 991px) {
+  .searchbar {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 575px) {
+  .searchbar {
+    grid-template-columns: 1fr;
+  }
+  .searchbar button {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ===== Detail panel width ===== */
+.detail-panel {
+  width: min(480px, 100vw);
+}
+
+/* ===== Dashboard: profile cards, fields, password row (< 680px) ===== */
+.dl-fields {
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px 20px;
+}
+.dl-profile-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.dl-password-row {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+@media (max-width: 679px) {
+  .dl-fields {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .dl-profile-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .dl-password-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+}
+
+/* ===== Admin: stats-grid and modal forms auto-fit ===== */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+.modal-content,
+.modal form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+
+/* ===== Admin table horizontal scroll ===== */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin-bottom: 16px;
+}
+.table-wrap table {
+  min-width: 600px;
+}
+
+/* ===== Profile page: card-head wraps below 640px ===== */
+.card-head,
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+@media (max-width: 639px) {
+  .card-head,
+  .card-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .card-actions,
+  .card-info {
+    width: 100%;
+    margin-left: 0 !important;
+    justify-content: space-between;
+  }
+}
+
+/* ===== Pagination buttons ===== */
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin-top: 20px;
+  padding: 12px 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.pagination::-webkit-scrollbar {
+  display: none;
+}
+.pagination button {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid #e3e8e4;
+  border-radius: 8px;
+  background: #fff;
+  color: #14231a;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.pagination button:hover:not(:disabled) {
+  background: #e8f2ec;
+  border-color: #1a6b3c;
+  color: #1a6b3c;
+}
+.pagination button.active {
+  background: #1a6b3c;
+  border-color: #1a6b3c;
+  color: #fff;
+}
+.pagination button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (max-width: 767px) {
+  .pagination button {
+    min-width: 32px;
+    height: 32px;
+    padding: 0 8px;
+    font-size: 13px;
+  }
+}
+
+/* ===== Touch-friendly buttons on mobile ===== */
+@media (max-width: 767px) {
+  .button {
+    min-height: 44px;
+  }
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+  .topbar {
+    padding: 10px 16px;
+  }
+}
+
+/* ===== Prevent horizontal overflow on all containers ===== */
+.card,
+.dl-card,
+.simple-card,
+.admin-panel,
+.modal-content,
+.property-card {
+  max-width: 100%;
+  overflow-wrap: break-word;
+}

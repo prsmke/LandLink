@@ -1,10 +1,12 @@
 (() => {
   const $ = (s) => document.querySelector(s);
-let profiles = [],
+  let profiles = [],
     listings = [],
     inquiries = [],
     adminId = null;
-  const say = (t) => $("#admin-status").textContent = t;
+  let listingsPage = 1;
+  const ADMIN_LISTINGS_PER_PAGE = 10;
+  const say = (t) => window.$t("#admin-status", t);
   /**
    * Open the chat-messenger popup for replying to an inquiry.
    */
@@ -41,30 +43,37 @@ let profiles = [],
     profiles = u.data;
     listings = l.data;
     inquiries = q.data;
-    $("#s-users").textContent = profiles.length;
-    $("#s-pusers").textContent = profiles.filter(
-      (x) => x.account_status === "pending",
-    ).length;
-    $("#s-listings").textContent = listings.length;
-    $("#s-plistings").textContent = listings.filter(
-      (x) => x.status === "pending",
-    ).length;
-    $("#s-inquiries").textContent = inquiries.length;
-    $("#s-pinquiries").textContent = inquiries.filter(
-      (x) => x.status === "new",
-    ).length;
+    window.$t("#s-users", profiles.length);
+    window.$t(
+      "#s-pusers",
+      profiles.filter((x) => x.account_status === "pending").length,
+    );
+    window.$t("#s-listings", listings.length);
+    window.$t(
+      "#s-plistings",
+      listings.filter((x) => x.status === "pending").length,
+    );
+    window.$t("#s-inquiries", inquiries.length);
+    window.$t(
+      "#s-pinquiries",
+      inquiries.filter((x) => x.status === "new").length,
+    );
     $("#users-body").innerHTML = profiles
       .map(
         (p) =>
-          `<tr><td><strong>${llEscape(p.full_name || "—")}</strong><br><small>${llEscape(p.id)}</small></td><td>${llEscape(p.email || "")}<br>${llEscape(p.phone || "")}</td><td>${llEscape(p.account_type || "buyer")}<br><span class="tag">${llEscape(p.role)}</span></td><td>${llEscape(p.account_status)}</td><td>${p.role === "admin" ? "Admin account" : `<button class="button mini" data-user-action="approve" data-id="${p.id}">Approve</button><button class="button secondary mini" data-user-action="reject" data-id="${p.id}">Reject</button><button class="button secondary mini" data-user-action="edit" data-id="${p.id}">Edit</button><button class="button secondary mini" data-user-action="delete" data-id="${p.id}">Delete</button>`}</td></tr>`,
+          `<tr><td><strong>${llEscape(p.full_name || "—")}</strong><br><small>${llEscape(p.id)}</small></td><td>${p.avatar_url ? `<img src="${llEscape(p.avatar_url)}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:1px solid #d6dfd9">` : `<div style="width:36px;height:36px;border-radius:50%;background:#f3f4f6;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#6b7280">${(p.full_name||"?").split(" ").map(n=>n[0]).join("").toUpperCase().slice(0,2)}</div>`}</td><td>${llEscape(p.email || "")}<br>${llEscape(p.phone || "")}</td><td>${llEscape(p.country || "—")}<br>${llEscape(p.city_state || "—")} ${llEscape(p.postal_code || "")}</td><td>${llEscape(p.tax_id || "—")}</td><td>${llEscape(p.account_type || "buyer")}<br><span class="tag">${llEscape(p.role)}</span></td><td>${llEscape(p.account_status)}</td><td>${p.role === "admin" ? "Admin account" : `<button class="button mini" data-user-action="approve" data-id="${p.id}">Approve</button><button class="button secondary mini" data-user-action="reject" data-id="${p.id}">Reject</button><button class="button secondary mini" data-user-action="edit" data-id="${p.id}">Edit</button><button class="button secondary mini" data-user-action="delete" data-id="${p.id}">Delete</button>`}</td></tr>`,
       )
       .join("");
-    $("#listings-body").innerHTML = listings
+    const totalListingsPages = Math.ceil(listings.length / ADMIN_LISTINGS_PER_PAGE);
+    const start = (listingsPage - 1) * ADMIN_LISTINGS_PER_PAGE;
+    const pageListings = listings.slice(start, start + ADMIN_LISTINGS_PER_PAGE);
+    $("#listings-body").innerHTML = pageListings
       .map(
         (x) =>
           `<tr><td><strong>${llEscape(x.title)}</strong><br>${llEscape(x.location)}<br><small>${llEscape(x.listing_kind)} · ${llEscape(x.land_type)}</small></td><td>${llEscape(x.profiles?.full_name || x.owner_id)}</td><td>${llMoney(x.price)}</td><td>${llEscape(x.status)}</td><td><button class="button mini" data-list-action="approve" data-id="${x.id}">Approve</button><button class="button secondary mini" data-list-action="reject" data-id="${x.id}">Reject</button><button class="button secondary mini" data-list-action="edit" data-id="${x.id}">Edit</button><button class="button secondary mini" data-list-action="delete" data-id="${x.id}">Delete</button></td></tr>`,
       )
       .join("");
+    renderAdminListingsPagination(totalListingsPages);
     $("#inquiries-body").innerHTML = inquiries
       .map((x) => {
         const statusClass = x.status === "new" ? "tag" : x.status === "replied" ? "tag" : "tag";
@@ -89,6 +98,54 @@ let profiles = [],
   async function update(table, id, values) {
     const { error } = await sb.from(table).update(values).eq("id", id);
     if (error) throw error;
+  }
+
+  function renderAdminListingsPagination(totalPages) {
+    const pagination = $("#admin-listings-pagination");
+    if (listings.length <= ADMIN_LISTINGS_PER_PAGE) {
+      pagination.innerHTML = "";
+      pagination.hidden = true;
+      return;
+    }
+    pagination.hidden = false;
+    const buttons = [];
+    const isMobile = window.innerWidth < 768;
+    const pageWindow = isMobile ? 1 : 2;
+
+    buttons.push(
+      `<button class="pagination-btn" data-page="${listingsPage - 1}" ${
+        listingsPage === 1 ? "disabled" : ""
+      }>Prev</button>`,
+    );
+
+    let startPage = Math.max(1, listingsPage - pageWindow);
+    let endPage = Math.min(totalPages, startPage + pageWindow * 2);
+    if (endPage - startPage < pageWindow * 2) {
+      startPage = Math.max(1, endPage - pageWindow * 2);
+    }
+
+    for (let i = startPage; i <= endPage; i++) {
+      buttons.push(
+        `<button class="pagination-btn${i === listingsPage ? " active" : ""}" data-page="${i}">${i}</button>`,
+      );
+    }
+
+    buttons.push(
+      `<button class="pagination-btn" data-page="${listingsPage + 1}" ${
+        listingsPage === totalPages ? "disabled" : ""
+      }>Next</button>`,
+    );
+
+    pagination.innerHTML = buttons.join("");
+    pagination.onclick = (e) => {
+      const btn = e.target.closest("[data-page]");
+      if (!btn || btn.disabled) return;
+      const newPage = Number(btn.dataset.page);
+      if (newPage < 1 || newPage > totalPages || newPage === listingsPage)
+        return;
+      listingsPage = newPage;
+      load();
+    };
   }
   const extraFields = {
     sale: `<h3>Sale Details</h3><label>Legal status<select name="legal_status"><option value="">Select</option><option>Clean</option><option>Slight issue</option></select></label><label>Title type<select name="title_type"><option value="">Select</option><option>Clean title</option><option>Tax declaration</option><option>In process</option></select></label><label>Payment reference<select name="payment_reference"><option value="">Select</option><option>Full cash</option><option>Bank financing</option><option>Owner financing</option><option>Installment plan</option></select></label>`,
@@ -166,7 +223,7 @@ let profiles = [],
     modal.classList.add("open");
     $("#add-listing-form").reset();
     addFields();
-    $("#add-listing-status").textContent = "";
+    window.$t("#add-listing-status", "");
   };
   window.closeAddListingModal = () => {
     $("#add-listing-modal").classList.remove("open");
@@ -200,7 +257,7 @@ let profiles = [],
         cur.style.display = "none";
       }
     }
-    $("#edit-listing-status").textContent = "";
+    window.$t("#edit-listing-status", "");
   };
   window.closeEditListingModal = () => {
     $("#edit-listing-modal").classList.remove("open");
@@ -215,7 +272,7 @@ let profiles = [],
     f.elements["role"].value = p.role || "user";
     f.elements["account_status"].value = p.account_status || "pending";
     $("#edit-user-modal").classList.add("open");
-    $("#edit-user-status").textContent = "";
+    window.$t("#edit-user-status", "");
   };
   window.closeEditUserModal = () => {
     $("#edit-user-modal").classList.remove("open");
@@ -240,7 +297,7 @@ let profiles = [],
         e.preventDefault();
         const btn = e.target.querySelector("button[type=submit]");
         btn.disabled = true;
-        $("#add-listing-status").textContent = "Creating…";
+        window.$t("#add-listing-status", "Creating…");
         try {
           const f = new FormData(addForm);
           const file = f.get("photo");
@@ -280,11 +337,11 @@ let profiles = [],
               v.details[k] = val;
           const { error } = await sb.from("listings").insert(v);
           if (error) throw error;
-          $("#add-listing-status").textContent = "Listing created.";
+          window.$t("#add-listing-status", "Listing created.");
           closeAddListingModal();
           await load();
         } catch (err) {
-          $("#add-listing-status").textContent = err.message;
+          window.$t("#add-listing-status", err.message);
         } finally {
           btn.disabled = false;
         }
@@ -299,7 +356,7 @@ let profiles = [],
         e.preventDefault();
         const btn = e.target.querySelector("button[type=submit]");
         btn.disabled = true;
-        $("#edit-listing-status").textContent = "Saving…";
+        window.$t("#edit-listing-status", "Saving…");
         try {
           const f = new FormData(editForm);
           const id = f.get("id");
@@ -340,11 +397,11 @@ let profiles = [],
               v.details[k] = val;
           const { error } = await sb.from("listings").update(v).eq("id", id);
           if (error) throw error;
-          $("#edit-listing-status").textContent = "Listing updated.";
+          window.$t("#edit-listing-status", "Listing updated.");
           closeEditListingModal();
           await load();
         } catch (err) {
-          $("#edit-listing-status").textContent = err.message;
+          window.$t("#edit-listing-status", err.message);
         } finally {
           btn.disabled = false;
         }
@@ -358,7 +415,7 @@ let profiles = [],
         e.preventDefault();
         const btn = e.target.querySelector("button[type=submit]");
         btn.disabled = true;
-        $("#edit-user-status").textContent = "Saving…";
+        window.$t("#edit-user-status", "Saving…");
         try {
           const f = new FormData(userForm);
           const id = f.get("id");
@@ -372,11 +429,11 @@ let profiles = [],
           };
           const { error } = await sb.from("profiles").update(v).eq("id", id);
           if (error) throw error;
-          $("#edit-user-status").textContent = "User updated.";
+          window.$t("#edit-user-status", "User updated.");
           closeEditUserModal();
           await load();
         } catch (err) {
-          $("#edit-user-status").textContent = err.message;
+          window.$t("#edit-user-status", err.message);
         } finally {
           btn.disabled = false;
         }
@@ -445,6 +502,7 @@ let profiles = [],
             return;
           }
           say("Listing updated.");
+          listingsPage = 1;
           await load();
         } catch (err) {
           say(err.message);

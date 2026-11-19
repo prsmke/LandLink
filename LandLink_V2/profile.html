@@ -10,7 +10,15 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
+    <link rel="stylesheet" href="assets/style.css" />
+    <link rel="stylesheet" href="assets/responsive.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="assets/config.js"></script>
+    <script src="assets/backend.js"></script>
     <style>
+      body.auth-loading {
+        visibility: hidden;
+      }
       *,
       *::before,
       *::after {
@@ -24,8 +32,14 @@
         margin: 0;
         background: #fafafa;
         color: #1f2937;
-        font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont,
-          "Segoe UI", Roboto, sans-serif;
+        font-family:
+          "Inter",
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
         font-size: 13px;
         line-height: 1.5;
         -webkit-font-smoothing: antialiased;
@@ -51,6 +65,25 @@
         display: flex;
         flex-direction: column;
         gap: 16px;
+      }
+      @media (max-width: 640px) {
+        .card {
+          padding: 16px;
+        }
+        .card-head {
+          flex-wrap: wrap;
+        }
+        .card-actions {
+          margin-left: 0;
+          width: 100%;
+        }
+        .fields {
+          grid-template-columns: 1fr;
+          gap: 16px;
+        }
+        .shell {
+          padding: 20px 12px 32px;
+        }
       }
       .card {
         background: #fff;
@@ -268,7 +301,7 @@
       }
     </style>
   </head>
-  <body>
+  <body class="auth-loading">
     <div class="shell">
       <h1 class="page-title">My Profile</h1>
 
@@ -332,14 +365,26 @@
               >
                 Edit
                 <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83c.39-.39.39-1.02 0-1.41z" />
+                  <path
+                    d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83c.39-.39.39-1.02 0-1.41z"
+                  />
                 </svg>
               </button>
               <div class="edit-actions hidden">
-                <button type="button" class="btn-save" data-btn-save data-card="profile">
+                <button
+                  type="button"
+                  class="btn-save"
+                  data-btn-save
+                  data-card="profile"
+                >
                   Save changes
                 </button>
-                <button type="button" class="btn-cancel" data-btn-cancel data-card="profile">
+                <button
+                  type="button"
+                  class="btn-cancel"
+                  data-btn-cancel
+                  data-card="profile"
+                >
                   Cancel
                 </button>
               </div>
@@ -360,7 +405,9 @@
               >
                 Edit
                 <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83c.39-.39.39-1.02 0-1.41z" />
+                  <path
+                    d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83c.39-.39.39-1.02 0-1.41z"
+                  />
                 </svg>
               </button>
             </div>
@@ -368,31 +415,45 @@
           <div class="card-read">
             <div class="fields">
               <div class="field">
-                <label class="field-label" for="read-first-name">First Name</label>
+                <label class="field-label" for="read-first-name"
+                  >First Name</label
+                >
                 <span class="field-value" data-value="firstName">Michael</span>
               </div>
               <div class="field">
-                <label class="field-label" for="read-last-name">Last Name</label>
+                <label class="field-label" for="read-last-name"
+                  >Last Name</label
+                >
                 <span class="field-value" data-value="lastName">Rodriguez</span>
               </div>
               <div class="field">
-                <label class="field-label" for="read-email">Email address</label>
-                <span class="field-value" data-value="email">Rodriguez@gmail.com</span>
+                <label class="field-label" for="read-email"
+                  >Email address</label
+                >
+                <span class="field-value" data-value="email"
+                  >Rodriguez@gmail.com</span
+                >
               </div>
               <div class="field">
                 <label class="field-label" for="read-phone">Phone</label>
-                <span class="field-value" data-value="phone">(213) 555-1234</span>
+                <span class="field-value" data-value="phone"
+                  >(213) 555-1234</span
+                >
               </div>
               <div class="field field-full">
                 <label class="field-label" for="read-bio">Bio</label>
-                <span class="field-value" data-value="bio">Product Designer</span>
+                <span class="field-value" data-value="bio"
+                  >Product Designer</span
+                >
               </div>
             </div>
           </div>
           <div class="card-edit hidden">
             <div class="fields">
               <div class="field">
-                <label class="field-label" for="edit-first-name">First Name</label>
+                <label class="field-label" for="edit-first-name"
+                  >First Name</label
+                >
                 <input
                   type="text"
                   class="field-input"
@@ -401,7 +462,9 @@
                 />
               </div>
               <div class="field">
-                <label class="field-label" for="edit-last-name">Last Name</label>
+                <label class="field-label" for="edit-last-name"
+                  >Last Name</label
+                >
                 <input
                   type="text"
                   class="field-input"
@@ -410,7 +473,9 @@
                 />
               </div>
               <div class="field">
-                <label class="field-label" for="edit-email">Email address</label>
+                <label class="field-label" for="edit-email"
+                  >Email address</label
+                >
                 <input
                   type="email"
                   class="field-input"
@@ -429,14 +494,28 @@
               </div>
               <div class="field field-full">
                 <label class="field-label" for="edit-bio">Bio</label>
-                <textarea class="field-textarea" data-value="bio" id="edit-bio"></textarea>
+                <textarea
+                  class="field-textarea"
+                  data-value="bio"
+                  id="edit-bio"
+                ></textarea>
               </div>
             </div>
             <div class="edit-actions">
-              <button type="button" class="btn-save" data-btn-save data-card="personal">
+              <button
+                type="button"
+                class="btn-save"
+                data-btn-save
+                data-card="personal"
+              >
                 Save changes
               </button>
-              <button type="button" class="btn-cancel" data-btn-cancel data-card="personal">
+              <button
+                type="button"
+                class="btn-cancel"
+                data-btn-cancel
+                data-card="personal"
+              >
                 Cancel
               </button>
             </div>
@@ -456,7 +535,9 @@
               >
                 Edit
                 <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83c.39-.39.39-1.02 0-1.41z" />
+                  <path
+                    d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83c.39-.39.39-1.02 0-1.41z"
+                  />
                 </svg>
               </button>
             </div>
@@ -465,11 +546,17 @@
             <div class="fields">
               <div class="field">
                 <label class="field-label" for="read-country">Country</label>
-                <span class="field-value" data-value="country">United States of America</span>
+                <span class="field-value" data-value="country"
+                  >United States of America</span
+                >
               </div>
               <div class="field">
-                <label class="field-label" for="read-city-state">City / State</label>
-                <span class="field-value" data-value="cityState">California, USA</span>
+                <label class="field-label" for="read-city-state"
+                  >City / State</label
+                >
+                <span class="field-value" data-value="cityState"
+                  >California, USA</span
+                >
               </div>
               <div class="field">
                 <label class="field-label" for="read-postal">Postal Code</label>
@@ -493,7 +580,9 @@
                 />
               </div>
               <div class="field">
-                <label class="field-label" for="edit-city-state">City / State</label>
+                <label class="field-label" for="edit-city-state"
+                  >City / State</label
+                >
                 <input
                   type="text"
                   class="field-input"
@@ -521,10 +610,20 @@
               </div>
             </div>
             <div class="edit-actions">
-              <button type="button" class="btn-save" data-btn-save data-card="address">
+              <button
+                type="button"
+                class="btn-save"
+                data-btn-save
+                data-card="address"
+              >
                 Save changes
               </button>
-              <button type="button" class="btn-cancel" data-btn-cancel data-card="address">
+              <button
+                type="button"
+                class="btn-cancel"
+                data-btn-cancel
+                data-card="address"
+              >
                 Cancel
               </button>
             </div>
@@ -534,26 +633,33 @@
     </div>
 
     <script>
-      (function () {
+      (async function () {
+        // Reveal page content immediately so the auth notice is visible
+        document.body.classList.remove("auth-loading");
+
+        // Block rejected/pending users from accessing the profile page
+        const auth = await llGuard({ approved: true });
+        if (!auth) return;
+
         var data = {
           profile: {
             name: "Michael Rodriguez",
             role: "Product Designer",
-            location: "Los Angeles, California, USA"
+            location: "Los Angeles, California, USA",
           },
           personal: {
             firstName: "Michael",
             lastName: "Rodriguez",
             email: "Rodriguez@gmail.com",
             phone: "(213) 555-1234",
-            bio: "Product Designer"
+            bio: "Product Designer",
           },
           address: {
             country: "United States of America",
             cityState: "California, USA",
             postal: "ERT 62574",
-            tax: "AS56417896"
-          }
+            tax: "AS56417896",
+          },
         };
         var editing = null;
 
@@ -564,7 +670,7 @@
         function render(card) {
           var el = document.querySelector('[data-card="' + card + '"]');
           var values = data[card];
-          el.querySelectorAll('[data-value]').forEach(function (node) {
+          el.querySelectorAll("[data-value]").forEach(function (node) {
             if (node.tagName === "INPUT" || node.tagName === "TEXTAREA") {
               return;
             }
@@ -581,7 +687,7 @@
           var el = document.querySelector('[data-card="' + card + '"]');
           var read = el.querySelector(".card-read");
           var head = el.querySelector(".card-head");
-          var btn = el.querySelector('[data-btn-edit]');
+          var btn = el.querySelector("[data-btn-edit]");
           var zone = el.querySelector(".card-edit");
 
           if (read) {
@@ -602,16 +708,18 @@
             }
           }
 
-          el.querySelectorAll('.card-edit [data-value]').forEach(function (input) {
-            var key = input.getAttribute("data-value");
-            input.value = valuesOrDefault(card, key);
-          });
+          el.querySelectorAll(".card-edit [data-value]").forEach(
+            function (input) {
+              var key = input.getAttribute("data-value");
+              input.value = valuesOrDefault(card, key);
+            },
+          );
 
           var first = el.querySelector(".card-edit input, .card-edit textarea");
           if (first) {
             first.focus();
           } else {
-            var save = el.querySelector('[data-btn-save]');
+            var save = el.querySelector("[data-btn-save]");
             if (save) {
               save.focus();
             }
@@ -627,7 +735,7 @@
           var el = document.querySelector('[data-card="' + card + '"]');
           var read = el.querySelector(".card-read");
           var head = el.querySelector(".card-head");
-          var btn = el.querySelector('[data-btn-edit]');
+          var btn = el.querySelector("[data-btn-edit]");
           var zone = el.querySelector(".card-edit");
 
           if (read) {
@@ -653,10 +761,12 @@
 
         function save(card) {
           var el = document.querySelector('[data-card="' + card + '"]');
-          el.querySelectorAll('.card-edit [data-value]').forEach(function (input) {
-            var key = input.getAttribute("data-value");
-            data[card][key] = input.value;
-          });
+          el.querySelectorAll(".card-edit [data-value]").forEach(
+            function (input) {
+              var key = input.getAttribute("data-value");
+              data[card][key] = input.value;
+            },
+          );
           closeEdit(card);
         }
 
@@ -669,13 +779,13 @@
           if (!card) {
             return;
           }
-          if (btn.matches('[data-btn-edit]')) {
+          if (btn.matches("[data-btn-edit]")) {
             e.preventDefault();
             openEdit(card);
-          } else if (btn.matches('[data-btn-save]')) {
+          } else if (btn.matches("[data-btn-save]")) {
             e.preventDefault();
             save(card);
-          } else if (btn.matches('[data-btn-cancel]')) {
+          } else if (btn.matches("[data-btn-cancel]")) {
             e.preventDefault();
             closeEdit(card);
           }

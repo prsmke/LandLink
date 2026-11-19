@@ -109,13 +109,15 @@
       .eq("owner_id", me.id)
       .order("created_at", { ascending: false });
     if (error) throw error;
-    $("#count-all").textContent = data.length;
-    $("#count-approved").textContent = data.filter(
-      (x) => x.status === "approved",
-    ).length;
-    $("#count-pending").textContent = data.filter(
-      (x) => x.status === "pending",
-    ).length;
+    window.$t("#count-all", data.length);
+    window.$t(
+      "#count-approved",
+      data.filter((x) => x.status === "approved").length,
+    );
+    window.$t(
+      "#count-pending",
+      data.filter((x) => x.status === "pending").length,
+    );
     $("#listing-results").innerHTML =
       data
         .map(
@@ -144,13 +146,13 @@
       const min = Number($("[name=lease_min_duration]").value),
         max = Number($("[name=lease_max_duration]").value);
       if (max < min) {
-        $("#form-status").textContent =
-          "Maximum lease duration must be equal to or greater than minimum duration.";
+        window.$t("#form-status", "Maximum lease duration must be equal to or greater than minimum duration.");
         return;
       }
     }
     const status = $("#form-status"),
       btn = $("#property-form .actions button:not([type=button])");
+    if (!status) return;
     btn.disabled = true;
     status.textContent = "Saving…";
     try {
@@ -178,7 +180,7 @@
     status.textContent = "Listing saved and submitted for review.";
     $("#property-form").reset();
     $("[name=id]").value = "";
-    $("#form-heading").textContent = "List a Property";
+    window.$t("#form-heading", "List a Property");
     fields();
     await load().catch(() => {});
     const myListings = $("#my-listings");
@@ -195,8 +197,7 @@
       const session = await llGuard({ approved: false });
       if (!session) return;
       me = session.user;
-      $("#welcome").textContent =
-        "Welcome, " + (session.profile.full_name || me.email);
+window.$t("#welcome", "Welcome, " + (session.profile.full_name || me.email));
       $("#kind").addEventListener("change", fields);
       fields();
       $("#property-form").addEventListener("submit", save);
@@ -204,7 +205,7 @@
         editing = null;
         $("#property-form").reset();
         $("[name=id]").value = "";
-        $("#form-heading").textContent = "List a Property";
+        window.$t("#form-heading", "List a Property");
         fields();
       };
       $("#listing-results").addEventListener("click", async (e) => {
@@ -225,7 +226,7 @@
               el.value = el.type === "number" ? parseFloat(v) || "" : (v ?? "");
             }
           $("[name=id]").value = x.id;
-          $("#form-heading").textContent = "Edit Property";
+          window.$t("#form-heading", "Edit Property");
           window.scrollTo({ top: 0, behavior: "smooth" });
         }
         if (del && confirm("Delete this property listing?")) {

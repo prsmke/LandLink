@@ -48,6 +48,7 @@ LandLink_V2/
    4. `004_agents.sql` – **agents** and `listings.agent_id`; also restricts public reads to *approved* listings
    5. `005_agent_portal.sql` – `agent` role, links agents to login accounts, and RLS so agents see only their own properties and inquiries
    6. `006_chat.sql` – two-way chat: clients can read/answer their conversation, only participants can post, sender role set by the database, status follows the conversation, Realtime on
+   7. `007_agent_applications.sql` – agent sign-up: "Agent" account type, applications table, and admin approve/reject functions
 3. Register through `signup.html`, then run `supabase/promote_admin.sql` (edit the email first) to make that account the administrator.
 4. Set your site URL and redirect URLs in Supabase → Authentication → URL Configuration.
 
@@ -60,6 +61,10 @@ Every listing can be assigned a LandLink agent.
 - Public site: each property card shows its agent; the detail drawer has the full agent profile with call and email buttons; the homepage has an **Our agents** section.
 - Listings without an agent fall back to the LandLink Property Desk contact.
 - Only administrators can assign agents (enforced by a database trigger), so members cannot assign themselves.
+
+### Becoming an agent
+
+Anyone can apply at `signup.html?type=agent` (linked from the homepage Agents section and the footer). They enter their licence number, areas, languages, experience and a short bio. The application appears in Admin → Agents → **Agent applications** (with a count on the sidebar). **Approve** creates their agent profile, links their login and gives them the agent portal in one step; **Reject** keeps them as a regular member. Admins can still add agents manually and link an existing account by email.
 
 ### Agent portal (`agent.html`)
 
@@ -119,4 +124,5 @@ After you deploy, change `og:image` in `index.html` to the absolute URL of `og-i
 - **Palette:** forest green `#033021` (hero, sidebars, primary buttons) and beige `#EBE0D0` (highlights, badges, chips), with tints and shades of those two hues: `#022418` (deep green hover/footer), `#1D6B4F` (mid green), `#F6F0E5` (page), `#E2D7C4` (hairlines). Red/amber stay as error/pending status colors.
 - **Fonts:** Plus Jakarta Sans (headings), Inter (body text), Manrope (buttons, nav, labels, tabs).
 - Tokens live at the top of `assets/css/site.css` (public site), `assets/css/app.css` (dashboards) and `assets/css/chat.css` (chat). Change them there.
+
 

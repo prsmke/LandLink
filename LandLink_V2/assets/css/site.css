@@ -372,6 +372,14 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--g
 .contact-tile strong { display: block; }
 .contact-tile span { color: var(--muted); font-size: 14.5px; }
 
+.agent-fields { margin: 4px 0 14px; padding: 16px 16px 4px; border: 1.5px solid var(--line); border-radius: 16px; background: var(--paper); animation: rise .45s var(--ease) both; }
+.agent-fields[hidden] { display: none; }
+.agent-fields legend { padding: 0 8px; font: 700 12px var(--ui); letter-spacing: .1em; text-transform: uppercase; color: var(--green-700); }
+.agent-fields-note { margin: 0 0 12px; font-size: 13.5px; color: var(--muted); }
+.agents-join { margin-top: 28px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 20px 24px; border: 1px dashed rgba(255, 255, 255, .25); border-radius: var(--radius); }
+.agents-join p { margin: 0; color: rgba(255, 255, 255, .8); }
+.agents-join strong { color: #fff; }
+
 /* ---------- Motion ---------- */
 [data-reveal] { opacity: 0; transform: translateY(26px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
 [data-reveal="left"] { transform: translateX(-26px); }

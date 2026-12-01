@@ -5,6 +5,7 @@
     inquiries = [],
     listingDocs = {},
     agents = [],
+    apps = [],
     adminId = null;
   let listingsPage = 1;
   const ADMIN_LISTINGS_PER_PAGE = 10;
@@ -47,7 +48,7 @@
     popup.focus();
   }
   async function load() {
-    const [u, l, q, d, ag] = await Promise.all([
+    const [u, l, q, d, ag, ap] = await Promise.all([
       sb.from("profiles").select("*").order("created_at", { ascending: false }),
       sb
         .from("listings")
@@ -59,7 +60,9 @@
         .order("created_at", { ascending: false }),
       sb.from("property_documents").select("*").order("created_at", { ascending: false }),
       sb.from("agents").select("*").order("full_name"),
+      sb.from("agent_applications").select("*").eq("status", "pending").order("created_at", { ascending: true }),
     ]);
+    apps = ap.error ? [] : ap.data || [];
     agents = ag.error ? [] : ag.data || [];
     if (ag.error) say("Agents table not found. Run supabase/migrations/004_agents.sql.");
     for (const r of [u, l, q]) if (r.error) throw r.error;
@@ -91,7 +94,7 @@
     $("#users-body").innerHTML = profiles
       .map(
         (p) =>
-          `<tr><td><strong>${llEscape(p.full_name || "—")}</strong><br><small>${llEscape(p.id)}</small></td><td>${p.avatar_url ? `<img src="${llEscape(p.avatar_url)}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:1px solid #e2d7c4">` : `<div style="width:36px;height:36px;border-radius:50%;background:#f4eee3;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#5f6b60">${(p.full_name||"?").split(" ").map(n=>n[0]).join("").toUpperCase().slice(0,2)}</div>`}</td><td>${llEscape(p.email || "")}<br>${llEscape(p.phone || "")}</td><td>${llEscape(p.country || "—")}<br>${llEscape(p.city_state || "—")} ${llEscape(p.postal_code || "")}</td><td>${llEscape(p.tax_id || "—")}</td><td>${llEscape(p.account_type || "buyer")}<br><span class="tag">${llEscape(p.role)}</span></td><td><span class="status-pill" data-status="${llEscape(p.account_status)}">${llEscape(p.account_status)}</span></td><td>${p.role === "admin" ? "Admin account" : `<button class="button mini" data-user-action="approve" data-id="${p.id}">Approve</button><button class="button secondary mini" data-user-action="reject" data-id="${p.id}">Reject</button><button class="button secondary mini" data-user-action="edit" data-id="${p.id}">Edit</button><button class="button danger mini" data-user-action="delete" data-id="${p.id}">Delete</button>`}</td></tr>`,
+          `<tr><td><strong>${llEscape(p.full_name || "—")}</strong><br><small>${llEscape(p.id)}</small></td><td>${p.avatar_url ? `<img src="${llEscape(p.avatar_url)}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:1px solid #e2d7c4">` : `<div style="width:36px;height:36px;border-radius:50%;background:#f4eee3;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#5f6b60">${(p.full_name||"?").split(" ").map(n=>n[0]).join("").toUpperCase().slice(0,2)}</div>`}</td><td>${llEscape(p.email || "")}<br>${llEscape(p.phone || "")}</td><td>${llEscape(p.country || "—")}<br>${llEscape(p.city_state || "—")} ${llEscape(p.postal_code || "")}</td><td>${llEscape(p.tax_id || "—")}</td><td>${llEscape(p.account_type || "buyer")}<br><span class="tag">${llEscape(p.role)}</span></td><td><span class="status-pill" data-status="${llEscape(p.account_status)}">${llEscape(p.account_status)}</span></td><td>${p.role === "admin" ? "Admin account" : `<button class="button mini" data-user-action="approve" data-id="${p.id}">Approve</button><button class="button secondary mini" data-user-action="reject" data-id="${p.id}">Reject</button><button class="button secondary mini" data-user-action="edit" data-id="${p.id}">Edit</button><button class="button danger mini" data-user-action="delete" data-id="${p.id}">Remove user</button>`}</td></tr>`,
       )
       .join("");
     const totalListingsPages = Math.ceil(listings.length / ADMIN_LISTINGS_PER_PAGE);
@@ -108,6 +111,7 @@
       .join("");
     renderAdminListingsPagination(totalListingsPages);
     renderAgentsTable();
+    renderApps();
     $("#inquiries-body").innerHTML = inquiries
       .map((x) => {
         const statusClass = x.status === "new" ? "tag" : x.status === "replied" ? "tag" : "tag";
@@ -437,6 +441,56 @@
     });
   }
 
+  /* ---------------------------- Agent applications ---------------------------- */
+  function renderApps() {
+    const body = $("#apps-body");
+    if (!body) return;
+    const n = apps.length;
+    window.$t("#apps-count", `${n} pending`);
+    const badge = $("#nav-apps-count");
+    if (badge) { badge.textContent = n; badge.hidden = !n; }
+    body.innerHTML = n
+      ? apps
+          .map((a) => `<tr>
+            <td><strong>${llEscape(a.full_name || "—")}</strong><br><small>${llEscape(a.email || "")}${a.phone ? "<br>" + llEscape(a.phone) : ""}</small>${a.bio ? `<span class="apps-bio">${llEscape(a.bio)}</span>` : ""}</td>
+            <td>${llEscape(a.license_no || "—")}</td>
+            <td>${llEscape(a.service_areas || "—")}<br><small>${llEscape(a.languages || "")}</small></td>
+            <td>${a.experience_years != null ? llEscape(a.experience_years) + " yr" + (a.experience_years === 1 ? "" : "s") : "—"}</td>
+            <td>${new Date(a.created_at).toLocaleDateString()}</td>
+            <td><button class="button mini" data-app-action="approve" data-id="${a.id}">Approve</button><button class="button danger mini" data-app-action="reject" data-id="${a.id}">Reject</button></td>
+          </tr>`)
+          .join("")
+      : '<tr><td colspan="6" style="text-align:center;color:#5f6b60;padding:20px">No pending applications.</td></tr>';
+  }
+  function bindApps() {
+    $("#apps-body")?.addEventListener("click", async (e) => {
+      const b = e.target.closest("[data-app-action]");
+      if (!b) return;
+      const a = apps.find((x) => x.id === b.dataset.id);
+      if (!a) return;
+      try {
+        if (b.dataset.appAction === "approve") {
+          if (!confirm(`Approve ${a.full_name || a.email} as an agent? They will get an agent profile and access to the agent portal.`)) return;
+          b.disabled = true;
+          const { error } = await sb.rpc("admin_approve_agent", { p_application: a.id });
+          if (error) throw error;
+          say(`${a.full_name || "Applicant"} is now an agent.`);
+        } else {
+          const note = prompt(`Reject ${a.full_name || a.email}'s application? Optional note (kept for your records):`, "");
+          if (note === null) return;
+          b.disabled = true;
+          const { error } = await sb.rpc("admin_reject_agent", { p_application: a.id, p_note: note });
+          if (error) throw error;
+          say("Application rejected. The person keeps a regular member account.");
+        }
+        await load();
+      } catch (err) {
+        b.disabled = false;
+        say(err.message);
+      }
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", async () => {
     if (!llReady) {
       alert("Configure Supabase in assets/js/core/config.js first.");
@@ -448,6 +502,7 @@
       adminId = s.user.id;
       await load();
       bindAgents();
+      bindApps();
       const addModal = $("#add-listing-modal"),
         addForm = $("#add-listing-form");
       addModal.querySelector(".modal-content").onclick = (e) =>
@@ -633,7 +688,7 @@
           if (a === "delete") {
             if (
               !confirm(
-                "Permanently delete this user account and their profile? This cannot be undone.",
+                `Remove ${p.full_name || p.email || "this user"}? Their account, profile and listings will be permanently removed. This cannot be undone.`,
               )
             )
               return;
@@ -642,7 +697,7 @@
             });
             if (error) throw error;
           }
-          say(a === "delete" ? "User account deleted." : "User updated.");
+          say(a === "delete" ? "User removed." : "User updated.");
           await load();
         } catch (err) {
           say(err.message);

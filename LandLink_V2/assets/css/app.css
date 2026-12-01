@@ -128,6 +128,10 @@ body.dl-body { background: #f5efe4; }
 .dl-app .panel-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
 .dl-app .panel-actions h2 { margin: 0; }
 
+.dl-app .apps-block { margin: 0 0 26px; }
+.dl-app .apps-title { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font: 700 1.05rem var(--display); }
+.dl-app .apps-bio { display: block; max-width: 300px; margin-top: 4px; color: var(--muted); font-size: 12.5px; }
+
 /* ---------- Forms, inside cards and modals ---------- */
 .dl-app label { display: flex; flex-direction: column; gap: 6px; font: 600 13.5px Manrope; color: #264236; margin: 0 0 12px; }
 .dl-app input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), .dl-app select, .dl-app textarea {

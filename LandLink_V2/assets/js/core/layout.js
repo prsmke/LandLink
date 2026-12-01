@@ -55,6 +55,7 @@
           <a href="about.html">About us</a>
           <a href="contact.html">Contact</a>
           <a href="signup.html">List your land</a>
+          <a href="signup.html?type=agent">Become an agent</a>
         </div>
         <div>
           <h4>Reach us</h4>

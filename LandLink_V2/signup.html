@@ -62,8 +62,18 @@
             <option value="buyer">Buyer / Tenant</option>
             <option value="seller">Landowner / Seller</option>
             <option value="both">Both</option>
+            <option value="agent">Property agent (apply)</option>
           </select>
         </label>
+        <fieldset class="agent-fields" id="agent-fields" hidden>
+          <legend>Agent details</legend>
+          <p class="agent-fields-note">We check your licence before giving you access to the agent portal. You can sign in while your application is reviewed.</p>
+          <label>Licence no. (PRC / REB)<input name="license_no" autocomplete="off" /></label>
+          <label>Areas you cover<input name="service_areas" placeholder="Matina, Lanang, Buhangin" /></label>
+          <label>Languages<input name="languages" placeholder="English, Tagalog, Bisaya" /></label>
+          <label>Years of experience<input name="experience_years" type="number" min="0" max="60" inputmode="numeric" /></label>
+          <label>Short bio<textarea name="bio" rows="3" maxlength="600" placeholder="What kind of land do you specialise in?"></textarea></label>
+        </fieldset>
         <button class="button full">Create account</button>
         <p id="status" class="inline-status" role="status"></p>
         <small
@@ -76,33 +86,63 @@
     <script src="assets/js/core/config.js"></script>
     <script src="assets/js/core/backend.js"></script>
     <script>
-      document
-        .querySelector("#signup-form")
-        .addEventListener("submit", async (e) => {
+      (function () {
+        const form = document.querySelector("#signup-form");
+        const type = form.elements.account_type;
+        const box = document.querySelector("#agent-fields");
+        const heading = form.querySelector("h1");
+        const submit = form.querySelector("button.button");
+        function sync() {
+          const agent = type.value === "agent";
+          box.hidden = !agent;
+          form.elements.license_no.required = agent;
+          form.elements.phone.required = agent;
+          heading.textContent = agent ? "Apply as an agent" : "Create an account";
+          submit.textContent = agent ? "Submit application" : "Create account";
+        }
+        type.addEventListener("change", sync);
+        if (new URLSearchParams(location.search).get("type") === "agent") type.value = "agent";
+        sync();
+
+        form.addEventListener("submit", async (e) => {
           e.preventDefault();
           if (!llRequireConfig()) return;
-          const f = new FormData(e.currentTarget),
-            s = document.querySelector("#status");
-          s.textContent = "Creating account…";
-          const { data, error } = await sb.auth.signUp({
-            email: f.get("email"),
-            password: f.get("password"),
-            options: {
-              data: {
-                full_name: f.get("full_name"),
-                phone: f.get("phone"),
-                account_type: f.get("account_type"),
-              },
-            },
-          });
-          if (error) {
-            s.textContent = error.message;
+          const f = new FormData(form),
+            s = document.querySelector("#status"),
+            agent = f.get("account_type") === "agent";
+          if (agent && !String(f.get("license_no") || "").trim()) {
+            s.textContent = "Please enter your licence number.";
             return;
           }
-          s.textContent =
-            "Account created. You can sign in now, but administrator approval is required before using member features.";
-          e.currentTarget.reset();
+          submit.disabled = true;
+          s.textContent = agent ? "Submitting application…" : "Creating account…";
+          const meta = {
+            full_name: f.get("full_name"),
+            phone: f.get("phone"),
+            account_type: f.get("account_type"),
+          };
+          if (agent) {
+            for (const k of ["license_no", "service_areas", "languages", "experience_years", "bio"]) meta[k] = String(f.get(k) || "").trim();
+          }
+          const { error } = await sb.auth.signUp({
+            email: f.get("email"),
+            password: f.get("password"),
+            options: { data: meta },
+          });
+          submit.disabled = false;
+          if (error) {
+            s.textContent = /database error/i.test(error.message)
+              ? "We couldn't save your account. If you chose Agent, the administrator may still need to enable agent sign-up."
+              : error.message;
+            return;
+          }
+          s.textContent = agent
+            ? "Application received. An administrator will review your details; once approved, signing in takes you to the agent portal."
+            : "Account created. You can sign in now, but administrator approval is required before using member features.";
+          form.reset();
+          sync();
         });
+      })();
     </script>
     <div data-ll-footer></div>
     <script src="assets/js/core/layout.js"></script>

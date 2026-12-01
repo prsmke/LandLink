@@ -3,10 +3,29 @@
   let profiles = [],
     listings = [],
     inquiries = [],
+    listingDocs = {},
+    agents = [],
     adminId = null;
   let listingsPage = 1;
   const ADMIN_LISTINGS_PER_PAGE = 10;
   const say = (t) => window.$t("#admin-status", t);
+  const DOC_CATEGORIES_ADMIN = [
+    { id: "tct", label: "Transfer Certificate of Title (TCT)" },
+    { id: "oct", label: "Original Certificate of Title (OCT)" },
+    { id: "certified-copy", label: "Certified True Copy of Title" },
+    { id: "deed-sale", label: "Deed of Absolute Sale" },
+    { id: "spa", label: "Special Power of Attorney (SPA)" },
+    { id: "tax-declaration", label: "Tax Declaration" },
+    { id: "tax-clearance", label: "Real Property Tax Clearance" },
+    { id: "tax-receipt", label: "Real Property Tax Payment Receipt" },
+    { id: "survey-plan", label: "Approved Survey Plan / Lot Plan" },
+    { id: "zoning-cert", label: "Zoning Certification" },
+    { id: "denr-cert", label: "DENR Certification" },
+    { id: "dar-clearance", label: "DAR Clearance" },
+    { id: "right-of-way", label: "Right-of-Way Documents" },
+    { id: "extrajudicial", label: "Extrajudicial Settlement of Estate" },
+    { id: "other", label: "Other Supporting Legal Documents" },
+  ];
   /**
    * Open the chat-messenger popup for replying to an inquiry.
    */
@@ -28,7 +47,7 @@
     popup.focus();
   }
   async function load() {
-    const [u, l, q] = await Promise.all([
+    const [u, l, q, d, ag] = await Promise.all([
       sb.from("profiles").select("*").order("created_at", { ascending: false }),
       sb
         .from("listings")
@@ -38,11 +57,22 @@
         .from("inquiries")
         .select("*, listings(title, location, owner_id)")
         .order("created_at", { ascending: false }),
+      sb.from("property_documents").select("*").order("created_at", { ascending: false }),
+      sb.from("agents").select("*").order("full_name"),
     ]);
+    agents = ag.error ? [] : ag.data || [];
+    if (ag.error) say("Agents table not found. Run supabase/migrations/004_agents.sql.");
     for (const r of [u, l, q]) if (r.error) throw r.error;
     profiles = u.data;
     listings = l.data;
     inquiries = q.data;
+    listingDocs = {};
+    if (!d.error && d.data) {
+      for (const doc of d.data) {
+        if (!listingDocs[doc.listing_id]) listingDocs[doc.listing_id] = [];
+        listingDocs[doc.listing_id].push(doc);
+      }
+    }
     window.$t("#s-users", profiles.length);
     window.$t(
       "#s-pusers",
@@ -61,7 +91,7 @@
     $("#users-body").innerHTML = profiles
       .map(
         (p) =>
-          `<tr><td><strong>${llEscape(p.full_name || "—")}</strong><br><small>${llEscape(p.id)}</small></td><td>${p.avatar_url ? `<img src="${llEscape(p.avatar_url)}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:1px solid #d6dfd9">` : `<div style="width:36px;height:36px;border-radius:50%;background:#f3f4f6;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#6b7280">${(p.full_name||"?").split(" ").map(n=>n[0]).join("").toUpperCase().slice(0,2)}</div>`}</td><td>${llEscape(p.email || "")}<br>${llEscape(p.phone || "")}</td><td>${llEscape(p.country || "—")}<br>${llEscape(p.city_state || "—")} ${llEscape(p.postal_code || "")}</td><td>${llEscape(p.tax_id || "—")}</td><td>${llEscape(p.account_type || "buyer")}<br><span class="tag">${llEscape(p.role)}</span></td><td>${llEscape(p.account_status)}</td><td>${p.role === "admin" ? "Admin account" : `<button class="button mini" data-user-action="approve" data-id="${p.id}">Approve</button><button class="button secondary mini" data-user-action="reject" data-id="${p.id}">Reject</button><button class="button secondary mini" data-user-action="edit" data-id="${p.id}">Edit</button><button class="button secondary mini" data-user-action="delete" data-id="${p.id}">Delete</button>`}</td></tr>`,
+          `<tr><td><strong>${llEscape(p.full_name || "—")}</strong><br><small>${llEscape(p.id)}</small></td><td>${p.avatar_url ? `<img src="${llEscape(p.avatar_url)}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:1px solid #e2d7c4">` : `<div style="width:36px;height:36px;border-radius:50%;background:#f4eee3;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#5f6b60">${(p.full_name||"?").split(" ").map(n=>n[0]).join("").toUpperCase().slice(0,2)}</div>`}</td><td>${llEscape(p.email || "")}<br>${llEscape(p.phone || "")}</td><td>${llEscape(p.country || "—")}<br>${llEscape(p.city_state || "—")} ${llEscape(p.postal_code || "")}</td><td>${llEscape(p.tax_id || "—")}</td><td>${llEscape(p.account_type || "buyer")}<br><span class="tag">${llEscape(p.role)}</span></td><td><span class="status-pill" data-status="${llEscape(p.account_status)}">${llEscape(p.account_status)}</span></td><td>${p.role === "admin" ? "Admin account" : `<button class="button mini" data-user-action="approve" data-id="${p.id}">Approve</button><button class="button secondary mini" data-user-action="reject" data-id="${p.id}">Reject</button><button class="button secondary mini" data-user-action="edit" data-id="${p.id}">Edit</button><button class="button danger mini" data-user-action="delete" data-id="${p.id}">Delete</button>`}</td></tr>`,
       )
       .join("");
     const totalListingsPages = Math.ceil(listings.length / ADMIN_LISTINGS_PER_PAGE);
@@ -69,11 +99,15 @@
     const pageListings = listings.slice(start, start + ADMIN_LISTINGS_PER_PAGE);
     $("#listings-body").innerHTML = pageListings
       .map(
-        (x) =>
-          `<tr><td><strong>${llEscape(x.title)}</strong><br>${llEscape(x.location)}<br><small>${llEscape(x.listing_kind)} · ${llEscape(x.land_type)}</small></td><td>${llEscape(x.profiles?.full_name || x.owner_id)}</td><td>${llMoney(x.price)}</td><td>${llEscape(x.status)}</td><td><button class="button mini" data-list-action="approve" data-id="${x.id}">Approve</button><button class="button secondary mini" data-list-action="reject" data-id="${x.id}">Reject</button><button class="button secondary mini" data-list-action="edit" data-id="${x.id}">Edit</button><button class="button secondary mini" data-list-action="delete" data-id="${x.id}">Delete</button></td></tr>`,
+        (x) => {
+          const docs = listingDocs[x.id] || [];
+          const docCount = docs.length;
+          return `<tr><td><strong>${llEscape(x.title)}</strong><br>${llEscape(x.location)}<br><small>${llEscape(x.listing_kind)} · ${llEscape(x.land_type)}</small><br><small>Agent: ${llEscape(agents.find((a) => a.id === x.agent_id)?.full_name || "None assigned")}</small></td><td>${llEscape(x.profiles?.full_name || x.owner_id)}</td><td>${llMoney(x.price)}</td><td><span class="status-pill" data-status="${llEscape(x.status)}">${llEscape(x.status)}</span></td><td style="vertical-align:middle"><span class="tag">${docCount} doc${docCount !== 1 ? 's' : ''}</span><br><button class="button secondary mini" data-list-action="view-docs" data-id="${x.id}" style="margin-top:6px">${docCount ? "View" : "None"}</button></td><td><button class="button mini" data-list-action="approve" data-id="${x.id}">Approve</button><button class="button secondary mini" data-list-action="reject" data-id="${x.id}">Reject</button><button class="button secondary mini" data-list-action="edit" data-id="${x.id}">Edit</button><button class="button danger mini" data-list-action="delete" data-id="${x.id}">Delete</button></td></tr>`;
+        },
       )
       .join("");
     renderAdminListingsPagination(totalListingsPages);
+    renderAgentsTable();
     $("#inquiries-body").innerHTML = inquiries
       .map((x) => {
         const statusClass = x.status === "new" ? "tag" : x.status === "replied" ? "tag" : "tag";
@@ -85,11 +119,11 @@
           <td>${llEscape(x.subject)}${x.listings ? `<br><small>Property: ${llEscape(x.listings.title)} (${llEscape(x.listings.location)})</small>` : ""}</td>
           <td>${llEscape(x.message)}</td>
           <td>${new Date(x.created_at).toLocaleString()}</td>
-          <td><span class="${statusClass}">${llEscape(statusLabel)}</span></td>
+          <td><span class="status-pill" data-status="${llEscape(x.status)}">${llEscape(statusLabel)}</span></td>
           <td>
             ${nextStatus ? `<button class="button mini" data-inquiry-action="status" data-id="${x.id}" data-next-status="${nextStatus}">${nextLabel}</button>` : ""}
             <button class="button secondary mini" data-inquiry-action="reply" data-id="${x.id}">Reply</button>
-            <button class="button secondary mini" data-inquiry-action="delete" data-id="${x.id}">Delete</button>
+            <button class="button danger mini" data-inquiry-action="delete" data-id="${x.id}">Delete</button>
           </td>
         </tr>`;
       })
@@ -211,6 +245,14 @@
     if (error) throw error;
     return sb.storage.from("property-images").getPublicUrl(path).data.publicUrl;
   }
+  function fillAgentSelects(selected = "") {
+    const opts =
+      '<option value="">No agent (LandLink desk)</option>' +
+      agents
+        .map((a) => `<option value="${a.id}"${a.id === selected ? " selected" : ""}>${llEscape(a.full_name)}${a.active ? "" : " (hidden)"}</option>`)
+        .join("");
+    document.querySelectorAll(".agent-select").forEach((el) => (el.innerHTML = opts));
+  }
   window.openAddListingModal = () => {
     const modal = $("#add-listing-modal"),
       ownerSel = $("[name=owner_id]");
@@ -222,6 +264,7 @@
       .join("");
     modal.classList.add("open");
     $("#add-listing-form").reset();
+    fillAgentSelects();
     addFields();
     window.$t("#add-listing-status", "");
   };
@@ -240,6 +283,7 @@
     f.elements["land_type"].value = x.land_type || "Residential";
     f.elements["description"].value = x.description || "";
     f.elements["status"].value = x.status || "pending";
+    fillAgentSelects(x.agent_id || "");
     editFields();
     const d = x.details || {};
     for (const [k, v] of Object.entries(d)) {
@@ -277,9 +321,125 @@
   window.closeEditUserModal = () => {
     $("#edit-user-modal").classList.remove("open");
   };
+  /* ---------------------------- Agents ---------------------------- */
+  function renderAgentsTable() {
+    const body = $("#agents-body");
+    if (!body) return;
+    body.innerHTML = agents.length
+      ? agents
+          .map((a) => {
+            const n = listings.filter((x) => x.agent_id === a.id).length;
+            const init = (a.full_name || "?").split(" ").map((p) => p[0]).join("").slice(0, 2).toUpperCase();
+            const pic = a.photo_url
+              ? `<img src="${llEscape(a.photo_url)}" alt="" style="width:40px;height:40px;border-radius:50%;object-fit:cover;border:1px solid #e2d7c4">`
+              : `<div style="width:40px;height:40px;border-radius:50%;background:#f1e9dc;color:#022418;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px">${llEscape(init)}</div>`;
+            return `<tr><td><div style="display:flex;align-items:center;gap:10px">${pic}<div><strong>${llEscape(a.full_name)}</strong><br><small>${llEscape(a.title || "")}${a.license_no ? " · " + llEscape(a.license_no) : ""}</small></div></div></td><td>${llEscape(a.email || "—")}<br>${llEscape(a.phone || "")}</td><td>${llEscape(a.service_areas || "—")}<br><small>${a.user_id ? "Portal: " + llEscape(profiles.find((u) => u.id === a.user_id)?.email || "linked") : "No portal login"}</small></td><td>${n}</td><td><span class="tag">${a.active ? "Active" : "Hidden"}</span></td><td><button class="button secondary mini" data-agent-action="edit" data-id="${a.id}">Edit</button><button class="button danger mini" data-agent-action="delete" data-id="${a.id}">Delete</button></td></tr>`;
+          })
+          .join("")
+      : '<tr><td colspan="6" style="text-align:center;color:#5f6b60;padding:24px">No agents yet. Add one to assign them to listings.</td></tr>';
+  }
+  async function uploadAgentPhoto(file) {
+    if (!file || !file.size) return null;
+    if (file.size > 8 * 1024 * 1024) throw Error("Photo must be 8 MB or smaller.");
+    const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
+    const path = `${adminId}/agents/${crypto.randomUUID()}.${ext}`;
+    const { error } = await sb.storage.from("property-images").upload(path, file, { upsert: false, contentType: file.type });
+    if (error) throw error;
+    return sb.storage.from("property-images").getPublicUrl(path).data.publicUrl;
+  }
+  window.openAgentModal = (a) => {
+    const f = $("#agent-form");
+    f.reset();
+    $("#agent-modal-title").textContent = a ? "Edit Agent" : "Add Agent";
+    f.elements["id"].value = a?.id || "";
+    for (const k of ["full_name", "title", "phone", "email", "license_no", "languages", "service_areas", "bio"]) f.elements[k].value = a?.[k] || "";
+    f.elements["active"].value = String(a ? a.active : true);
+    f.elements["login_email"].value = (a?.user_id && profiles.find((u) => u.id === a.user_id)?.email) || "";
+    window.$t("#agent-status", "");
+    $("#agent-modal").classList.add("open");
+  };
+  window.closeAgentModal = () => $("#agent-modal").classList.remove("open");
+  function bindAgents() {
+    const modal = $("#agent-modal");
+    modal.querySelector(".modal-content").onclick = (e) => e.stopPropagation();
+    modal.onclick = closeAgentModal;
+    $("#agent-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = e.target.querySelector("button[type=submit]");
+      btn.disabled = true;
+      window.$t("#agent-status", "Saving…");
+      try {
+        const f = new FormData(e.target);
+        const id = f.get("id");
+        const v = {
+          full_name: String(f.get("full_name")).trim(),
+          title: String(f.get("title") || "").trim() || "Property Agent",
+          phone: f.get("phone") || null,
+          email: f.get("email") || null,
+          license_no: f.get("license_no") || null,
+          languages: f.get("languages") || null,
+          service_areas: f.get("service_areas") || null,
+          bio: f.get("bio") || null,
+          active: f.get("active") === "true",
+          updated_at: new Date().toISOString(),
+        };
+        const photo = await uploadAgentPhoto(f.get("photo"));
+        if (photo) v.photo_url = photo;
+
+        // Optional portal login: link this agent to a registered account.
+        const prev = id ? agents.find((x) => x.id === id) : null;
+        const email = String(f.get("login_email") || "").trim().toLowerCase();
+        let linked = null;
+        if (email) {
+          linked = profiles.find((u) => (u.email || "").toLowerCase() === email);
+          if (!linked) throw Error("No registered account uses that email. The person must sign up first.");
+          if (linked.role === "admin") throw Error("Administrator accounts cannot be linked as agents.");
+        }
+        v.user_id = linked ? linked.id : null;
+
+        const { error } = id ? await sb.from("agents").update(v).eq("id", id) : await sb.from("agents").insert(v);
+        if (error) throw error.code === "23505" ? Error("That account is already linked to another agent.") : error;
+        if (linked) {
+          const { error: pe } = await sb.from("profiles").update({ role: "agent", account_status: "approved" }).eq("id", linked.id);
+          if (pe) throw pe;
+        }
+        // Un-link: the previous account loses portal access.
+        if (prev?.user_id && prev.user_id !== (linked && linked.id)) {
+          const old = profiles.find((u) => u.id === prev.user_id);
+          if (old && old.role === "agent") await sb.from("profiles").update({ role: "user" }).eq("id", old.id);
+        }
+        closeAgentModal();
+        say(id ? "Agent updated." : "Agent added.");
+        await load();
+      } catch (err) {
+        window.$t("#agent-status", err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+    $("#agents-body").addEventListener("click", async (e) => {
+      const b = e.target.closest("[data-agent-action]");
+      if (!b) return;
+      const a = agents.find((x) => x.id === b.dataset.id);
+      if (b.dataset.agentAction === "edit") return openAgentModal(a);
+      const n = listings.filter((x) => x.agent_id === a.id).length;
+      if (!confirm(`Delete ${a.full_name}?${n ? ` ${n} listing(s) will be left without an agent.` : ""} This cannot be undone.`)) return;
+      try {
+        const { error } = await sb.from("agents").delete().eq("id", a.id);
+        if (error) throw error;
+        const old = a.user_id && profiles.find((u) => u.id === a.user_id);
+        if (old && old.role === "agent") await sb.from("profiles").update({ role: "user" }).eq("id", old.id);
+        say("Agent deleted.");
+        await load();
+      } catch (err) {
+        say(err.message);
+      }
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", async () => {
     if (!llReady) {
-      alert("Configure Supabase in assets/config.js first.");
+      alert("Configure Supabase in assets/js/core/config.js first.");
       return;
     }
     try {
@@ -287,6 +447,7 @@
       if (!s) return;
       adminId = s.user.id;
       await load();
+      bindAgents();
       const addModal = $("#add-listing-modal"),
         addForm = $("#add-listing-form");
       addModal.querySelector(".modal-content").onclick = (e) =>
@@ -315,6 +476,7 @@
             listing_kind: f.get("listing_kind"),
             land_type: f.get("land_type"),
             description: f.get("description"),
+            agent_id: f.get("agent_id") || null,
             image_url,
             status: "approved",
             details: {},
@@ -323,6 +485,7 @@
             if (
               ![
                 "owner_id",
+                "agent_id",
                 "photo",
                 "title",
                 "location",
@@ -374,6 +537,7 @@
             listing_kind: f.get("listing_kind"),
             land_type: f.get("land_type"),
             description: f.get("description"),
+            agent_id: f.get("agent_id") || null,
             status: f.get("status"),
             details: {},
           };
@@ -382,6 +546,7 @@
             if (
               ![
                 "id",
+                "agent_id",
                 "photo",
                 "title",
                 "location",
@@ -494,11 +659,162 @@
               status: a === "approve" ? "approved" : "rejected",
             });
           if (a === "delete" && confirm("Permanently delete this listing?")) {
+            // Get documents to delete storage files
+            const { data: docs } = await sb
+              .from("property_documents")
+              .select("file_path")
+              .eq("listing_id", x.id);
+            if (docs?.length) {
+              const paths = docs.map((d) => d.file_path).filter(Boolean);
+              if (paths.length) {
+                await sb.storage.from("property-legal-documents").remove(paths);
+              }
+            }
             const { error } = await sb.from("listings").delete().eq("id", x.id);
             if (error) throw error;
           }
           if (a === "edit") {
             openEditListingModal(x);
+            return;
+          }
+          if (a === "view-docs") {
+            const docs = listingDocs[x.id] || [];
+            if (!docs.length) {
+              say("No documents for this listing.");
+              return;
+            }
+            async function renderDocsModal() {
+              const fresh = await sb
+                .from("property_documents")
+                .select("*")
+                .eq("listing_id", x.id)
+                .order("created_at", { ascending: false });
+              const currentDocs = fresh.error ? docs : (fresh.data || []);
+              const byCategory = {};
+              currentDocs.forEach((d) => {
+                (byCategory[d.document_category] = byCategory[d.document_category] || []).push(d);
+              });
+              const statusColor = {
+                not_uploaded: "#8f9a8d",
+                pending_review: "#f59e0b",
+                approved: "#033021",
+                rejected: "#b42318",
+                requires_revision: "#d97706",
+              };
+              const statusLabel = {
+                not_uploaded: "Not Uploaded",
+                pending_review: "Pending Review",
+                approved: "Approved",
+                rejected: "Rejected",
+                requires_revision: "Requires Revision",
+              };
+              async function getDocUrl(path) {
+                if (!path) return null;
+                const { data, error } = await sb.storage
+                  .from("property-legal-documents")
+                  .createSignedUrl(path, 3600);
+                if (error) return null;
+                return data.signedUrl;
+              }
+              const modal = document.createElement("div");
+              modal.className = "modal";
+              modal.style.display = "block";
+              let catSectionsHtml = "";
+              for (const cat of DOC_CATEGORIES_ADMIN) {
+                const catDocs = byCategory[cat.id] || [];
+                if (!catDocs.length) continue;
+                let catDocsHtml = "";
+                for (const d of catDocs) {
+                  const isPDF = d.file_type === "application/pdf" || d.original_file_name.toLowerCase().endsWith(".pdf");
+                  const isImage = d.file_type && d.file_type.startsWith("image/");
+                  const docUrl = await getDocUrl(d.file_path);
+                  const color = statusColor[d.review_status] || "#8f9a8d";
+                  const label = statusLabel[d.review_status] || d.review_status;
+                  const isPending = d.review_status === "pending_review";
+                  const reviewControls = isPending
+                    ? `
+                                  <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">
+                                    <div style="display:flex;gap:6px">
+                                      <button class="button mini" data-doc-action="approve" data-doc-id="${d.id}" style="background:#033021;color:#fff;border:none;border-radius:6px;padding:4px 10px;font-size:11px;font-weight:600">Approve</button>
+                                      <button class="button secondary mini" data-doc-action="reject" data-doc-id="${d.id}" style="border:none;border-radius:6px;padding:4px 10px;font-size:11px;font-weight:600">Reject</button>
+                                      <button class="button secondary mini" data-doc-action="revision" data-doc-id="${d.id}" style="border:none;border-radius:6px;padding:4px 10px;font-size:11px;font-weight:600">Request Revision</button>
+                                    </div>
+                                    <div style="margin-top:6px">
+                                      <label style="display:block;font-size:11px;font-weight:600;color:#264236;margin-bottom:4px">Admin remarks</label>
+                                      <textarea data-doc-remarks="${d.id}" style="width:100%;padding:6px 8px;border:1px solid #e2d7c4;border-radius:6px;font-size:11px;resize:vertical">${llEscape(d.admin_remarks || "")}</textarea>
+                                    </div>
+                                  </div>
+                                `
+                    : `
+                                  ${d.admin_remarks ? `<div style="font-size:11px;color:#5f6b60;margin-top:4px"><em>Remarks: ${llEscape(d.admin_remarks)}</em></div>` : ""}
+                                `;
+                  const thumb = isImage ? `<img src="${llEscape(docUrl)}" alt="${llEscape(d.original_file_name)}" style="width:40px;height:40px;border-radius:6px;object-fit:cover;border:1px solid #e2d7c4">` : isPDF ? `<div style="width:40px;height:40px;border-radius:6px;background:#f3ece0;display:flex;align-items:center;justify-content:center;font-size:16px;color:#b42318;border:1px solid #e2d7c4">PDF</div>` : `<div style="width:40px;height:40px;border-radius:6px;background:#f3ece0;display:flex;align-items:center;justify-content:center;font-size:16px;color:#5f6b60;border:1px solid #e2d7c4">DOC</div>`;
+                  catDocsHtml += `<div style="display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid #e9decd;border-radius:8px;background:#fff">
+                                <div style="display:flex;align-items:center;justify-content:space-between;width:100%">
+                                  <div style="display:flex;align-items:center;gap:10px;flex:1">
+                                    ${thumb}
+                                    <div>
+                                      <div style="font-size:13px;font-weight:600;color:#04251a">${llEscape(d.original_file_name)}</div>
+                                      <div style="font-size:11px;color:#5f6b60">${d.visibility}</div>
+                                    </div>
+                                  </div>
+                                  <div style="display:flex;align-items:center;gap:8px">
+                                    <span class="tag" style="background:${color}20;color:${color};font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;border:1px solid ${color}40">${label}</span>
+                                    ${docUrl ? `<a href="${llEscape(docUrl)}" target="_blank" rel="noopener noreferrer" style="background:#033021;color:#fff;border:none;border-radius:6px;padding:6px 12px;font-size:12px;text-decoration:none;font-weight:600">View</a>` : `<button class="button" style="background:#e2d7c4;color:#5f6b60;border:none;border-radius:6px;padding:6px 12px;font-size:12px;cursor:not-available">Unavailable</button>`}
+                                  </div>
+                                </div>
+                                ${reviewControls}
+                              </div>`;
+                }
+                catSectionsHtml += `
+                          <div style="margin-bottom:8px">
+                            <h4 style="font-size:12px;font-weight:700;color:#033021;margin:0 0 8px 0;text-transform:uppercase">${cat.label}</h4>
+                            ${catDocsHtml}
+                          </div>
+                        `;
+              }
+              modal.innerHTML = `
+                <div class="modal-content" style="max-width:720px">
+                  <h3 style="margin:0 0 16px 0">Legal Documents — ${llEscape(x.title)}</h3>
+                  <div style="display:flex;flex-direction:column;gap:16px">
+                    ${catSectionsHtml}
+                  </div>
+                  <div style="margin-top:16px;padding-top:16px;border-top:1px solid #e9decd">
+                    <button class="button secondary" onclick="this.closest('.modal').remove()" style="width:100%">Close</button>
+                  </div>
+                </div>
+              `;
+              document.body.appendChild(modal);
+              modal.addEventListener("click", async (e) => {
+                if (e.target === modal) { modal.remove(); return; }
+                const btn = e.target.closest("[data-doc-action]");
+                if (!btn) return;
+                const action = btn.dataset.docAction;
+                const docId = btn.dataset.docId;
+                const remarksEl = modal.querySelector(`[data-doc-remarks="${docId}"]`);
+                const remarks = remarksEl ? remarksEl.value : "";
+                let newStatus;
+                if (action === "approve") newStatus = "approved";
+                else if (action === "reject") newStatus = "rejected";
+                else if (action === "revision") newStatus = "requires_revision";
+                if (!newStatus) return;
+                try {
+                  const { error } = await sb
+                    .from("property_documents")
+                    .update({ review_status: newStatus, admin_remarks: remarks || null })
+                    .eq("id", docId);
+                  if (error) throw error;
+                  modal.remove();
+                  await renderDocsModal();
+                } catch (err) {
+                  say(err.message);
+                }
+              });
+              modal.addEventListener("click", (e) => {
+                if (e.target === modal) modal.remove();
+              });
+            }
+            renderDocsModal();
             return;
           }
           say("Listing updated.");

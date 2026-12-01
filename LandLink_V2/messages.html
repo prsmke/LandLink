@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>My messages | LandLink</title>
+    <link rel="stylesheet" href="assets/css/base.css" />
+    <link rel="stylesheet" href="assets/css/site.css" />
+    <link rel="stylesheet" href="assets/css/chat.css" />
+    <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="alternate icon" href="favicon.ico" sizes="48x48" />
+    <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" />
+    <link rel="manifest" href="site.webmanifest" />
+    <meta name="theme-color" content="#033021" />
+  </head>
+  <body>
+    <div data-ll-header></div>
+    <main class="msgs-wrap">
+      <span class="eyebrow green">Inbox</span>
+      <h1>My messages</h1>
+      <p>Conversations about the properties you asked about. Replies from agents and owners show up here.</p>
+      <div class="msgs-tabs" id="msgs-tabs" role="group" aria-label="Filter conversations">
+        <button type="button" data-f="all" aria-pressed="true">All</button>
+        <button type="button" data-f="reply" aria-pressed="false">New replies</button>
+        <button type="button" data-f="wait" aria-pressed="false">Waiting</button>
+        <button type="button" data-f="closed" aria-pressed="false">Closed</button>
+      </div>
+      <div class="thread-list" id="thread-list" aria-busy="true">
+        <div class="skeleton" style="min-height: 84px"></div>
+        <div class="skeleton" style="min-height: 84px"></div>
+      </div>
+      <div class="empty-state hidden" id="msgs-empty">
+        <strong>No conversations yet</strong>
+        Found a property you like? Send an inquiry and the agent’s reply will appear here.
+        <br /><br /><a class="btn btn-primary btn-sm" href="index.html#listings">Browse properties</a>
+      </div>
+    </main>
+    <div data-ll-footer></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="assets/js/core/config.js"></script>
+    <script src="assets/js/core/backend.js"></script>
+    <script src="assets/js/core/layout.js"></script>
+    <script src="assets/js/core/ui.js"></script>
+    <script src="assets/js/pages/messages.js"></script>
+  </body>
+</html>

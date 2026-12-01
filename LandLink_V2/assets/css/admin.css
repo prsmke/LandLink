@@ -1,0 +1,144 @@
+
+      .admin-panel {
+        background: #fff;
+        border: 1px solid #e2d7c4;
+        border-radius: 14px;
+        padding: 18px;
+        margin: 18px 0;
+      }
+      .admin-tabs {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 22px 0;
+      }
+      .admin-tabs button {
+        padding: 10px 16px;
+        border: 1px solid #f1e9dc;
+        border-radius: 9px;
+        background: white;
+        cursor: pointer;
+      }
+      .admin-tabs button.active {
+        background: #033021;
+        color: #fff;
+      }
+      .admin-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      .admin-table th,
+      .admin-table td {
+        padding: 12px;
+        border-bottom: 1px solid #f1e9dc;
+        text-align: left;
+        vertical-align: top;
+      }
+      .admin-table button {
+        margin: 3px;
+      }
+      .panel {
+        display: none;
+      }
+      .panel.active {
+        display: block;
+      }
+      .table-wrap {
+        overflow: auto;
+      }
+      .mini {
+        padding: 7px 10px;
+        font-size: 13px;
+      }
+      .edit-box {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 10px;
+      }
+      .edit-box input,
+      .edit-box select {
+        padding: 9px;
+        border: 1px solid #e2d7c4;
+        border-radius: 8px;
+      }
+      .tag {
+        padding: 4px 8px;
+        background: #f4eee3;
+        border-radius: 20px;
+        font-size: 12px;
+      }
+    
+
+      .modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        padding: 20px;
+        overflow-y: auto;
+      }
+      .modal.open {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .modal-content {
+        background: #fff;
+        border-radius: 12px;
+        padding: 24px;
+        max-width: 600px;
+        width: 100%;
+        max-height: 90vh;
+        overflow-y: auto;
+      }
+      .modal .button {
+        margin-top: 12px;
+      }
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 12px;
+      }
+
+      .table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .admin-table {
+        min-width: 640px;
+      }
+
+      #add-listing-form,
+      #edit-listing-form,
+      #edit-user-form {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 12px;
+      }
+
+      #add-listing-form .wide,
+      #edit-listing-form .wide,
+      #add-extras,
+      #edit-extras {
+        grid-column: 1 / -1;
+      }
+
+      @media (max-width: 600px) {
+        .admin-panel {
+          padding: 14px;
+        }
+        .admin-tabs button {
+          flex: 1 1 auto;
+          text-align: center;
+        }
+        .modal {
+          padding: 10px;
+        }
+        .modal-content {
+          padding: 16px;
+        }
+      }
+    

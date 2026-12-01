@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Agent Portal | LandLink</title>
+    <link rel="stylesheet" href="assets/css/base.css" />
+    <link rel="stylesheet" href="assets/css/dashboard.css" />
+    <link rel="stylesheet" href="assets/css/app.css" />
+    <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="alternate icon" href="favicon.ico" sizes="48x48" />
+    <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" />
+    <link rel="manifest" href="site.webmanifest" />
+    <meta name="theme-color" content="#033021" />
+  </head>
+  <body class="dl-body auth-loading">
+    <div class="dl-app" id="dl-app">
+      <!-- ================= Sidebar ================= -->
+      <aside class="dl-sidebar" id="dl-sidebar" aria-label="Agent navigation">
+        <div class="dl-brand">
+          <a class="dl-logo" href="index.html" aria-label="LandLink home"><img src="assets/img/logo-horizontal-light.svg" alt="LandLink" width="152" height="36" /></a>
+          <small>Agent portal</small>
+        </div>
+        <div class="dl-user" id="dl-user" data-role-label="Agent"></div>
+        <div class="dl-nav" role="navigation" aria-label="Agent sections">
+          <a href="#dashboard" data-nav="dashboard">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>
+            Overview
+          </a>
+          <a href="#listings" data-nav="listings">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/></svg>
+            My properties
+            <span class="dl-count" id="nav-listing-count" hidden>0</span>
+          </a>
+          <a href="#inquiries" data-nav="inquiries">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>
+            Inquiries
+            <span class="dl-count" id="nav-new-count" hidden>0</span>
+          </a>
+          <a href="#profile" data-nav="profile">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+            My profile
+          </a>
+        </div>
+        <div class="dl-sidebar-foot">
+          <button class="dl-logout" type="button" onclick="llLogout()">Log out</button>
+        </div>
+      </aside>
+      <div class="dl-scrim" id="dl-scrim"></div>
+
+      <!-- ================= Main ================= -->
+      <div class="dl-main-wrap">
+        <div class="dl-topbar" role="banner">
+          <button class="dl-burger" id="dl-burger" type="button" aria-label="Open menu" aria-controls="dl-sidebar" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="3" y1="7" x2="21" y2="7"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="17" x2="21" y2="17"/></svg>
+          </button>
+          <a class="dl-viewsite" href="index.html#agents">View my public profile</a>
+        </div>
+
+        <main class="dl-content" id="dl-content">
+          <!-- Shown when the account is an agent but no agent profile is linked yet -->
+          <section id="agent-unlinked" hidden>
+            <div class="dl-card">
+              <h2>Your agent profile isn’t linked yet</h2>
+              <p class="dl-sub">An administrator needs to link this account to an agent profile before you can see properties and inquiries. Please contact the LandLink team.</p>
+            </div>
+          </section>
+
+          <!-- ---------- Overview ---------- -->
+          <section data-view="dashboard" data-title="Agent Overview" id="dashboard">
+            <div class="dl-head">
+              <span class="dl-eyebrow">Agent portal</span>
+              <h1 class="dl-title" id="welcome">Welcome</h1>
+              <p class="dl-sub">Your assigned properties and the inquiries waiting for you.</p>
+            </div>
+            <div class="dl-stats">
+              <div class="dl-stat"><span>Assigned properties</span><h2 id="c-all">0</h2></div>
+              <div class="dl-stat is-approved"><span>Live on the site</span><h2 id="c-live">0</h2></div>
+              <div class="dl-stat is-pending"><span>Awaiting approval</span><h2 id="c-pending">0</h2></div>
+              <div class="dl-stat"><span>Total inquiries</span><h2 id="c-inq">0</h2></div>
+              <div class="dl-stat is-new"><span>New inquiries</span><h2 id="c-new">0</h2></div>
+            </div>
+            <div class="dl-two">
+              <div class="dl-card">
+                <div class="dl-card-head"><h2>Newest inquiries</h2><a class="dl-viewall" href="#inquiries">View all</a></div>
+                <div class="member-list" id="preview-inquiries"></div>
+              </div>
+              <div class="dl-card dl-preview">
+                <div class="dl-card-head"><h2>My properties</h2><a class="dl-viewall" href="#listings">View all</a></div>
+                <div class="member-list" id="preview-listings"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ---------- Properties ---------- -->
+          <section data-view="listings" data-title="My Properties" id="listings" hidden>
+            <div class="dl-head">
+              <span class="dl-eyebrow">Assigned to you</span>
+              <h1 class="dl-title">My properties</h1>
+              <p class="dl-sub">Listings the administrator has assigned to you. Only approved listings are visible on the public site.</p>
+            </div>
+            <div class="member-list" id="listing-results"></div>
+          </section>
+
+          <!-- ---------- Inquiries ---------- -->
+          <section data-view="inquiries" data-title="Inquiries" id="inquiries" hidden>
+            <div class="dl-head">
+              <span class="dl-eyebrow">Leads</span>
+              <h1 class="dl-title">Inquiries</h1>
+              <p class="dl-sub">People who asked about your properties. Reply in chat or contact them directly.</p>
+            </div>
+            <div class="member-list" id="inquiry-results"></div>
+          </section>
+
+          <!-- ---------- Profile ---------- -->
+          <section data-view="profile" data-title="My Profile" id="profile" hidden>
+            <div class="dl-head">
+              <span class="dl-eyebrow">Public profile</span>
+              <h1 class="dl-title">My profile</h1>
+              <p class="dl-sub">This is what visitors see on your listings and on the Agents section of the homepage.</p>
+            </div>
+            <div class="dl-card">
+              <form class="dash-form" id="profile-form">
+                <label>Full name<input name="full_name" disabled /></label>
+                <label>Licence no.<input name="license_no" disabled /></label>
+                <label>Title<input name="title" placeholder="e.g. Senior Land Agent" /></label>
+                <label>Phone<input name="phone" type="tel" /></label>
+                <label>Email<input name="email" type="email" /></label>
+                <label>Languages<input name="languages" placeholder="English, Tagalog, Bisaya" /></label>
+                <label style="grid-column: 1 / -1">Service areas<input name="service_areas" placeholder="Matina, Lanang, Buhangin" /></label>
+                <label style="grid-column: 1 / -1">Short bio<textarea name="bio" rows="4"></textarea></label>
+                <label style="grid-column: 1 / -1" class="upload-field">Profile photo
+                  <input name="photo" type="file" accept="image/jpeg,image/png,image/webp" />
+                  <small>JPG, PNG or WEBP · Maximum 8 MB. Leave empty to keep your current photo.</small>
+                </label>
+                <div style="grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; flex-wrap: wrap">
+                  <button class="button" type="submit">Save profile</button>
+                  <span class="inline-status" id="profile-status" role="status" style="margin: 0"></span>
+                </div>
+                <p class="inline-status" style="grid-column: 1 / -1; margin: 0">Your name and licence number are managed by LandLink. Contact an administrator to change them.</p>
+              </form>
+            </div>
+          </section>
+        </main>
+      </div>
+      <div class="dl-toasts" id="dl-toasts"></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="assets/js/core/config.js"></script>
+    <script src="assets/js/core/backend.js"></script>
+    <script src="assets/js/core/shell.js"></script>
+    <script src="assets/js/pages/agent.js"></script>
+  </body>
+</html>

@@ -3,169 +3,255 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>LandLink | Find Your Land</title>
-    <link rel="stylesheet" href="assets/style.css" />
-    <link rel="stylesheet" href="assets/responsive.css" />
+    <title>LandLink | Land for sale, lease and rent in Davao City</title>
+    <meta
+      name="description"
+      content="Browse land for sale, lease and rent in Davao City. Every listing has a named LandLink agent, a map location and reviewed legal documents."
+    />
+    <meta name="theme-color" content="#033021" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="LandLink" />
+    <meta property="og:title" content="LandLink | Land for sale, lease and rent in Davao City" />
+    <meta property="og:description" content="Browse verified land listings with a named agent, a map location and reviewed legal documents." />
+    <meta property="og:image" content="assets/img/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="assets/css/base.css" />
+    <link rel="stylesheet" href="assets/css/site.css" />
+    <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="alternate icon" href="favicon.ico" sizes="48x48" />
+    <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" />
+    <link rel="manifest" href="site.webmanifest" />
   </head>
   <body>
-    <header class="topbar">
-      <a class="brand" href="index.html">Land<span>Link</span></a
-      ><button class="menu-toggle" onclick="toggleMobileNav()">
-        <svg viewBox="0 0 24 24">
-          <line x1="3" y1="7" x2="21" y2="7" />
-          <line x1="3" y1="12" x2="21" y2="12" />
-          <line x1="3" y1="17" x2="21" y2="17" />
-        </svg>
-      </button>
-      <nav id="top-nav">
-        <a href="#home">Home</a><a href="#listings">Listings</a
-        ><a href="about.html">About Us</a
-        ><a href="inquiry.html">Make an Inquiry</a
-        ><a href="contact.html">Contact</a
-        ><a href="login.html" id="nav-login">Login</a
-        ><a class="button small" href="signup.html" id="nav-signup">Sign Up</a
-        ><a href="dashboard.html" id="nav-dashboard" style="display: none"
-          >Dashboard</a
-        ><button id="nav-logout" style="display: none" class="button secondary">
-          Log out
-        </button>
-      </nav>
-    </header>
+    <div data-ll-header></div>
+
     <main id="home">
-      <section class="hero">
-        <div class="hero-inner">
-          <span class="eyebrow">DAVAO CITY LAND MARKETPLACE</span>
-          <h1>
-            Find, Lease, Rent, or Sell<br /><span>Land With Confidence</span>
-          </h1>
-          <p>
-            A simpler way to discover land opportunities and connect with
-            property owners.
-          </p>
-          <form id="search-form" class="searchbar">
-            <input
-              id="search-input"
-              placeholder="Search location or title"
-            /><select id="kind-filter">
-              <option value="">All listing types</option>
-              <option value="sale">For Sale</option>
-              <option value="lease">For Lease</option>
-              <option value="rent">For Rent</option></select
-            ><select id="land-filter">
-              <option value="">All land types</option>
-              <option>Residential</option>
-              <option>Agricultural</option>
-              <option>Commercial</option>
-              <option>Industrial</option></select
-            ><button class="button" type="submit">Search listings</button>
+      <!-- Hero -->
+      <section class="hero-v2">
+        <svg class="hero-contours" viewBox="0 0 800 800" aria-hidden="true">
+          <defs>
+            <path
+              id="blob"
+              d="M400 120C520 100 650 170 690 290C735 420 660 560 540 640C430 715 280 700 190 600C100 500 105 340 190 240C240 180 320 130 400 120Z"
+            />
+          </defs>
+          <g>
+            <use href="#blob" transform="translate(400 400) scale(.18) translate(-400 -400)" />
+            <use href="#blob" transform="translate(400 400) scale(.34) translate(-400 -400)" />
+            <use href="#blob" transform="translate(400 400) scale(.5) translate(-400 -400)" />
+            <use href="#blob" transform="translate(400 400) scale(.66) translate(-400 -400)" />
+            <use href="#blob" transform="translate(400 400) scale(.82) translate(-400 -400)" />
+            <use href="#blob" transform="translate(400 400) scale(1) translate(-400 -400)" />
+            <use href="#blob" transform="translate(400 400) scale(1.18) translate(-400 -400)" />
+            <use href="#blob" transform="translate(400 400) scale(1.38) translate(-400 -400)" />
+          </g>
+        </svg>
+        <div class="hero-glow"></div>
+        <div class="container">
+          <div class="site-intro">
+            <span class="eyebrow on-dark rise">Davao City land marketplace</span>
+            <h1 class="rise">
+              Land in Davao City, <em>with an agent who knows it.</em>
+            </h1>
+            <p class="lede rise">
+              Browse land for sale, lease and rent. Every listing comes with a
+              named agent, a map pin and legal documents our team has reviewed.
+            </p>
+            <ul class="hero-points rise">
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+                A named agent on every listing
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+                Legal documents reviewed
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+                Map location on every property
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Search -->
+      <div class="search-wrap container">
+        <div class="search-card">
+          <div class="kind-tabs" role="group" aria-label="Listing type" id="kind-tabs">
+            <button type="button" data-kind="" aria-pressed="true">All</button>
+            <button type="button" data-kind="sale" aria-pressed="false">For sale</button>
+            <button type="button" data-kind="lease" aria-pressed="false">For lease</button>
+            <button type="button" data-kind="rent" aria-pressed="false">For rent</button>
+          </div>
+          <form id="search-form" class="search-form" role="search">
+            <div class="field">
+              <label for="search-input">Location or title</label>
+              <input id="search-input" placeholder="Matina, Calinan, Toril…" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="land-filter">Land type</label>
+              <select id="land-filter">
+                <option value="">Any type</option>
+                <option>Residential</option>
+                <option>Agricultural</option>
+                <option>Commercial</option>
+                <option>Industrial</option>
+                <option>Mixed Use</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="size-filter">Lot size</label>
+              <select id="size-filter">
+                <option value="">Any size</option>
+                <option value="500">500 sqm and up</option>
+                <option value="1000">1,000 sqm and up</option>
+                <option value="5000">5,000 sqm and up</option>
+                <option value="10000">1 hectare and up</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" type="submit">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+              Search
+            </button>
           </form>
         </div>
-      </section>
-      <section class="feature-row container">
-        <article class="feature-card">
-          <div class="feature-icon">✓</div>
-          <h3>Verified Listings</h3>
-          <p>Review property details in one organized place.</p>
-        </article>
-        <article class="feature-card">
-          <div class="feature-icon">⌕</div>
-          <h3>Easy Search</h3>
-          <p>Filter by location, land type, and listing type.</p>
-        </article>
-        <article class="feature-card">
-          <div class="feature-icon">↗</div>
-          <h3>Direct Contact</h3>
-          <p>Reach property owners and ask about a listing.</p>
-        </article>
-      </section>
-      <section class="container listings-section" id="listings">
-        <div class="section-heading">
-          <div>
-            <span class="eyebrow green">EXPLORE OPPORTUNITIES</span>
-            <h2>Available Properties</h2>
-            <p>Discover land for sale, lease, or rent around Davao City.</p>
-          </div>
-          <span class="result-count" id="result-count">3 properties</span>
-        </div>
-        <div class="property-grid" id="property-grid"></div>
-        <div class="empty-state hidden" id="empty-state">
-          No properties match your search. Try another filter.
-        </div>
-        <nav class="pagination" id="pagination" aria-label="Property pages"></nav>
-      </section>
-      <section class="cta">
-        <h2>Own land? List it today.</h2>
-        <p>
-          Share your property with people looking for their next opportunity.
-        </p>
-        <a class="button gold" id="cta-get-started" href="login.html"
-          >Get Started</a
-        >
-      </section>
-    </main>
-    <footer class="footer">
-      <div class="container footer-grid">
-        <div>
-          <a class="brand light" href="index.html">Land<span>Link</span></a>
-          <p>
-            A web-based land lease, rental, and sales platform for Davao City.
-          </p>
-        </div>
-        <div>
-          <h4>Quick Links</h4>
-          <a href="#home">Home</a><a href="about.html">About Us</a
-          ><a href="contact.html">Contact</a>
-        </div>
-        <div>
-          <h4>Contact</h4>
-          <p>
-            Phone: +63 912 345 6789<br />Email: info@landlink.com<br />Davao
-            City, Philippines
-          </p>
+      </div>
+
+      <!-- Stats (filled from live data) -->
+      <div class="container" id="stats-wrap">
+        <div class="stats" data-reveal>
+          <div class="stat"><strong id="stat-listings" data-count="0">0</strong><span>Active listings</span></div>
+          <div class="stat"><strong id="stat-area" data-count="0">0</strong><span>Hectares of land listed</span></div>
+          <div class="stat"><strong id="stat-agents" data-count="0">0</strong><span>Local agents</span></div>
+          <div class="stat"><strong id="stat-areas" data-count="0">0</strong><span>Neighbourhoods covered</span></div>
         </div>
       </div>
-      <div class="copyright">© 2026 LandLink. All rights reserved.</div>
-    </footer>
-    <!-- Detail panel stays inside the page; no browser notifications/alerts are used. -->
-    <div class="detail-backdrop hidden" id="detail-backdrop"></div>
-    <aside class="detail-panel" id="detail-panel" aria-hidden="true">
-      <button class="panel-close" id="close-details" aria-label="Close details">
-        ×
+
+      <!-- Listings -->
+      <section class="section" id="listings">
+        <div class="container">
+          <div class="section-head" data-reveal>
+            <div>
+              <span class="eyebrow green">Explore</span>
+              <h2>Available properties</h2>
+              <p>Land for sale, lease and rent around Davao City. Open any listing for the map, legal documents and your agent’s contact details.</p>
+            </div>
+          </div>
+          <div class="toolbar">
+            <span class="count" id="result-count" aria-live="polite">Loading…</span>
+            <div class="toolbar-controls">
+              <button class="chip-reset hidden" id="reset-filters" type="button">Clear filters</button>
+              <label class="pill-select" style="margin: 0">
+                Sort
+                <select id="sort-select" aria-label="Sort properties">
+                  <option value="newest">Newest first</option>
+                  <option value="price-asc">Price: low to high</option>
+                  <option value="price-desc">Price: high to low</option>
+                  <option value="area-desc">Largest area</option>
+                </select>
+              </label>
+            </div>
+          </div>
+          <div class="property-grid" id="property-grid" aria-busy="true">
+            <div class="skeleton"></div>
+            <div class="skeleton"></div>
+            <div class="skeleton"></div>
+          </div>
+          <div class="empty-state hidden" id="empty-state">
+            <strong>No properties match yet</strong>
+            Try a different location, land type or lot size.
+          </div>
+          <nav class="pagination" id="pagination" aria-label="Property pages"></nav>
+        </div>
+      </section>
+
+      <!-- How it works -->
+      <section class="section-tight" id="how">
+        <div class="container">
+          <div class="section-head" data-reveal>
+            <div>
+              <span class="eyebrow green">How it works</span>
+              <h2>From first look to site visit</h2>
+            </div>
+          </div>
+          <div class="steps">
+            <article class="step" data-reveal data-delay="0">
+              <h3>Browse with the facts up front</h3>
+              <p>Price, lot size, land type, lease or rental terms and a map pin are on every listing, before you ask.</p>
+            </article>
+            <article class="step" data-reveal data-delay="120">
+              <h3>Check the documents</h3>
+              <p>Titles, tax declarations and surveys are uploaded by owners and reviewed by LandLink before they show as public.</p>
+            </article>
+            <article class="step" data-reveal data-delay="240">
+              <h3>Talk to your agent</h3>
+              <p>Each property has an assigned agent. Call, email or send an inquiry to arrange a viewing.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Agents -->
+      <section class="section agents-band" id="agents" style="margin-top: 64px">
+        <div class="container">
+          <div class="section-head" data-reveal>
+            <div>
+              <span class="eyebrow on-dark">Our agents</span>
+              <h2>The people behind the listings</h2>
+              <p>Each agent looks after a set of properties and areas. Reach them directly.</p>
+            </div>
+          </div>
+          <div class="agent-grid" id="agent-grid"></div>
+          <div class="empty-state hidden" id="agents-empty" style="background: transparent; color: rgba(255, 255, 255, 0.7); border-color: rgba(255, 255, 255, 0.2)">
+            Agents will appear here once they are added by the LandLink team.
+          </div>
+        </div>
+      </section>
+
+      <!-- CTA -->
+      <section class="section">
+        <div class="container">
+          <div class="cta-card" data-reveal="scale">
+            <div>
+              <h2>Own land? Let us list it.</h2>
+              <p>Create a free account, add your property and documents, and a LandLink agent is assigned once it is approved.</p>
+            </div>
+            <a class="btn btn-gold" id="cta-get-started" href="signup.html">Start listing</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div data-ll-footer></div>
+
+    <!-- Property detail drawer -->
+    <div class="drawer-backdrop" id="detail-backdrop"></div>
+    <aside class="drawer" id="detail-panel" role="dialog" aria-modal="true" aria-label="Property details" aria-hidden="true">
+      <button class="drawer-close" id="close-details" aria-label="Close details">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
       </button>
-      <div id="detail-content"></div>
+      <div class="drawer-scroll" id="detail-content"></div>
+      <div class="d-actions" id="detail-actions"></div>
     </aside>
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="assets/config.js"></script>
-    <script src="assets/backend.js"></script>
-    <script src="assets/app.js"></script>
+    <script src="assets/js/core/config.js"></script>
+    <script src="assets/js/core/backend.js"></script>
+    <script src="assets/js/core/layout.js"></script>
+    <script src="assets/js/core/ui.js"></script>
+    <script src="assets/js/pages/home.js"></script>
     <script>
-      document.addEventListener("DOMContentLoaded", async () => {
-        if (!window.llReady) return;
-        const {
-          data: { user },
-        } = await sb.auth.getUser();
-        const nav = document.querySelector("#top-nav");
-        const dash = document.querySelector("#nav-dashboard");
-        const logout = document.querySelector("#nav-logout");
-        const cta = document.querySelector("#cta-get-started");
-        if (user) {
-          nav
-            .querySelectorAll("#nav-login,#nav-signup")
-            .forEach((el) => (el.style.display = "none"));
-          dash.style.display = "";
-          logout.style.display = "";
-          logout.onclick = async () => {
-            await sb.auth.signOut();
-            location.reload();
-          };
-          cta.href = "dashboard.html";
-          cta.textContent = "Go to Dashboard";
-        }
+      // Signed-in visitors get a dashboard link on the CTA.
+      window.addEventListener("ll:auth", (e) => {
+        const cta = document.getElementById("cta-get-started");
+        if (!cta) return;
+        cta.href = e.detail.dest;
+        cta.textContent = { "admin.html": "Open admin", "agent.html": "Open agent portal" }[e.detail.dest] || "Go to dashboard";
       });
-      function toggleMobileNav() {
-        const nav = document.querySelector("#top-nav");
-        nav.classList.toggle("open");
-      }
     </script>
   </body>
 </html>

@@ -7,14 +7,14 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@500;600;700;800&amp;family=Plus+Jakarta+Sans:ital,wght@0,500;0,600;0,700;0,800;1,500;1,600&amp;display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="assets/style.css" />
-    <link rel="stylesheet" href="assets/responsive.css" />
+    <link rel="stylesheet" href="assets/css/base.css" />
+    <link rel="stylesheet" href="assets/css/responsive.css" />
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="assets/config.js"></script>
-    <script src="assets/backend.js"></script>
+    <script src="assets/js/core/config.js"></script>
+    <script src="assets/js/core/backend.js"></script>
     <style>
       body.auth-loading {
         visibility: hidden;
@@ -25,13 +25,13 @@
         box-sizing: border-box;
       }
       :focus-visible {
-        outline: 2px solid #1f2937;
+        outline: 2px solid #04251a;
         outline-offset: 2px;
       }
       body {
         margin: 0;
-        background: #fafafa;
-        color: #1f2937;
+        background: #fdfaf5;
+        color: #04251a;
         font-family:
           "Inter",
           system-ui,
@@ -57,7 +57,7 @@
       .page-title {
         font-size: 16px;
         font-weight: 600;
-        color: #1f2937;
+        color: #04251a;
         letter-spacing: -0.01em;
         margin-bottom: 24px;
       }
@@ -87,7 +87,7 @@
       }
       .card {
         background: #fff;
-        border: 1px solid #e5e7eb;
+        border: 1px solid #e9decd;
         border-radius: 12px;
         padding: 24px;
         box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
@@ -106,8 +106,8 @@
         width: 72px;
         height: 72px;
         border-radius: 50%;
-        border: 1px solid #e5e7eb;
-        background: #f3f4f6;
+        border: 1px solid #e9decd;
+        background: #f4eee3;
         flex: none;
         display: block;
       }
@@ -120,16 +120,16 @@
       .name {
         font-size: 18px;
         font-weight: 600;
-        color: #1f2937;
+        color: #04251a;
       }
       .role {
         font-size: 12px;
         font-weight: 500;
-        color: #374151;
+        color: #264236;
       }
       .location {
         font-size: 12px;
-        color: #9ca3af;
+        color: #8f9a8d;
       }
       .card-actions {
         margin-left: auto;
@@ -145,10 +145,10 @@
         justify-content: center;
         gap: 6px;
         padding: 6px 14px;
-        border: 1px solid #d1d5db;
+        border: 1px solid #d6c9b3;
         border-radius: 999px;
         background: #fff;
-        color: #6b7280;
+        color: #5f6b60;
         font-size: 12px;
         font-weight: 500;
         font-family: inherit;
@@ -162,8 +162,8 @@
         fill: currentColor;
       }
       .btn-edit:hover {
-        border-color: #9ca3af;
-        color: #374151;
+        border-color: #8f9a8d;
+        color: #264236;
       }
 
       /* Cards 2 & 3 header row */
@@ -177,7 +177,7 @@
       .card-title {
         font-size: 15px;
         font-weight: 600;
-        color: #1f2937;
+        color: #04251a;
       }
 
       /* Fields grid */
@@ -195,13 +195,13 @@
       .field-label {
         font-size: 12px;
         font-weight: 400;
-        color: #9ca3af;
+        color: #8f9a8d;
         margin-bottom: 6px;
       }
       .field-value {
         font-size: 13px;
         font-weight: 500;
-        color: #111827;
+        color: #04251a;
         overflow-wrap: anywhere;
       }
 
@@ -212,13 +212,13 @@
         padding: 7px 10px;
         font-size: 13px;
         font-family: inherit;
-        color: #111827;
+        color: #04251a;
         background: #fff;
-        border: 1px solid #9ca3af;
+        border: 1px solid #8f9a8d;
         border-radius: 8px;
       }
       .field-input:focus {
-        border-color: #1f2937;
+        border-color: #04251a;
         outline: none;
         box-shadow: 0 0 0 3px rgba(31, 41, 55, 0.12);
       }
@@ -228,16 +228,16 @@
         padding: 7px 10px;
         font-size: 13px;
         font-family: inherit;
-        color: #111827;
+        color: #04251a;
         background: #fff;
-        border: 1px solid #9ca3af;
+        border: 1px solid #8f9a8d;
         border-radius: 8px;
         resize: vertical;
         min-height: 72px;
         display: block;
       }
       .field-textarea:focus {
-        border-color: #1f2937;
+        border-color: #04251a;
         outline: none;
         box-shadow: 0 0 0 3px rgba(31, 41, 55, 0.12);
       }
@@ -253,9 +253,9 @@
         align-items: center;
         gap: 6px;
         padding: 6px 14px;
-        border: 1px solid #1f2937;
+        border: 1px solid #04251a;
         border-radius: 8px;
-        background: #1f2937;
+        background: #04251a;
         color: #fff;
         font-size: 12px;
         font-weight: 500;
@@ -263,26 +263,26 @@
         cursor: pointer;
       }
       .btn-save:hover {
-        background: #111827;
-        border-color: #111827;
+        background: #04251a;
+        border-color: #04251a;
       }
       .btn-cancel {
         display: inline-flex;
         align-items: center;
         gap: 6px;
         padding: 6px 14px;
-        border: 1px solid #d1d5db;
+        border: 1px solid #d6c9b3;
         border-radius: 8px;
         background: #fff;
-        color: #374151;
+        color: #264236;
         font-size: 12px;
         font-weight: 500;
         font-family: inherit;
         cursor: pointer;
       }
       .btn-cancel:hover {
-        border-color: #9ca3af;
-        background: #f3f4f6;
+        border-color: #8f9a8d;
+        background: #f4eee3;
       }
 
       @media (max-width: 640px) {
@@ -300,6 +300,12 @@
         }
       }
     </style>
+    <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="alternate icon" href="favicon.ico" sizes="48x48" />
+    <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" />
+    <link rel="manifest" href="site.webmanifest" />
+    <meta name="theme-color" content="#033021" />
   </head>
   <body class="auth-loading">
     <div class="shell">
@@ -315,13 +321,13 @@
               aria-label="Avatar"
               role="img"
             >
-              <rect width="72" height="72" rx="36" fill="#e5e7eb" />
-              <circle cx="36" cy="36" r="18" fill="#d1d5db" />
+              <rect width="72" height="72" rx="36" fill="#e9decd" />
+              <circle cx="36" cy="36" r="18" fill="#d6c9b3" />
               <text
                 x="36"
                 y="47"
                 text-anchor="middle"
-                fill="#9ca3af"
+                fill="#8f9a8d"
                 font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
                 font-weight="600"
                 font-size="20"

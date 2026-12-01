@@ -2,7 +2,7 @@
  * login.js — handles login form submission with robust error handling
  * and return-redirect after successful authentication.
  *
- * Depends on: assets/backend.js (window.sb, window.llRequireConfig)
+ * Depends on: assets/js/core/backend.js (window.sb, window.llRequireConfig)
  */
 
 (function () {
@@ -18,14 +18,24 @@
    * After successful login, redirect back to the page the user was trying to
    * reach (e.g. inquiry.html for a property inquiry). Falls back to dashboard.
    */
-  function redirectAfterLogin() {
+  async function redirectAfterLogin() {
     const returnPath = localStorage.getItem("landlink_return_after_login");
     if (returnPath) {
       localStorage.removeItem("landlink_return_after_login");
       window.location.href = returnPath;
-    } else {
-      window.location.href = "dashboard.html";
+      return;
     }
+    // Send each role to its own workspace.
+    let dest = "dashboard.html";
+    try {
+      const { data: auth } = await window.sb.auth.getUser();
+      if (auth?.user) {
+        const { data: p } = await window.sb.from("profiles").select("role").eq("id", auth.user.id).single();
+        if (p?.role === "admin") dest = "admin.html";
+        else if (p?.role === "agent") dest = "agent.html";
+      }
+    } catch (_) {}
+    window.location.href = dest;
   }
 
   function showError(message) {
@@ -58,7 +68,7 @@
       return "Too many attempts. Please wait a few minutes before trying again.";
     }
     if (msg.includes("network") || msg.includes("fetch") || msg.includes("failed to fetch")) {
-      return "Unable to connect to the authentication service. Please check your internet connection and verify the Supabase URL in assets/config.js is correct.";
+      return "Unable to connect to the authentication service. Please check your internet connection and verify the Supabase URL in assets/js/core/config.js is correct.";
     }
     return error.message || "An unexpected error occurred. Please try again.";
   }
@@ -119,14 +129,14 @@
     }
 
     if (!window.sb) {
-      showError("Authentication service is not initialized. Check that assets/config.js contains a valid Supabase URL and anon key.");
+      showError("Authentication service is not initialized. Check that assets/js/core/config.js contains a valid Supabase URL and anon key.");
       return;
     }
 
     // Pre-flight connection check so users get a clear message before typing credentials.
     const connected = await checkConnection();
     if (!connected) {
-      showError("Unable to reach the authentication server. Please verify your internet connection and that the Supabase project URL in assets/config.js is correct.");
+      showError("Unable to reach the authentication server. Please verify your internet connection and that the Supabase project URL in assets/js/core/config.js is correct.");
       resetButton();
       return;
     }

@@ -1,0 +1,162 @@
+/* ==========================================================================
+   LandLink app shell theme
+   One look for the member dashboard, admin and agent portal.
+   Load AFTER dashboard.css. Mirrors the tokens in site.css (public site).
+   ========================================================================== */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,500;0,600;0,700;0,800;1,500;1,600&display=swap");
+
+.dl-app {
+  --green: #033021;
+  --green-dark: #022418;
+  --green-soft: #f1e9dc;
+  --bg: #f5efe4;
+  --card: #ffffff;
+  --line: #e2d7c4;
+  --ink: #04251a;
+  --muted: #5f6b60;
+  --accent: #ebe0d0;
+  --forest: #033021; /* brand olive */
+  --blue: #033021; /* "new" status: palette green on beige instead of blue */
+  --blue-soft: #ebe0d0;
+  --amber: #8a5a00;
+  --amber-soft: #fff0cb;
+  --radius: 16px;
+  --shadow: 0 1px 2px rgba(4, 37, 26, 0.05), 0 8px 24px -14px rgba(4, 37, 26, 0.18);
+  --sidebar-w: 276px;
+  --green-dark: #022418;
+  --display: "Plus Jakarta Sans", system-ui, sans-serif;
+  --ui: Manrope, Inter, system-ui, sans-serif;
+  --sand: #e2d7c4;
+  --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+  font-family: Inter, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+body.dl-body { background: #f5efe4; }
+.dl-app ::selection { background: var(--accent); color: var(--ink); }
+.dl-app :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- Sidebar ---------- */
+.dl-sidebar { background: var(--forest); border-right: 0; color: #fff; }
+.dl-brand { border-bottom: 1px solid rgba(255, 255, 255, 0.09); padding: 24px 22px 20px; }
+.dl-logo { display: block; line-height: 0; }
+.dl-logo img { display: block; height: 36px; width: auto; transition: transform 0.35s var(--ease); }
+.dl-logo:hover img { transform: translateY(-1px) scale(1.02); }
+.dl-brand small { display: inline-block; margin: 12px 0 0; padding: 4px 10px; border-radius: 999px; background: rgba(235, 224, 208, 0.16); color: var(--sand); font: 700 11px Manrope; letter-spacing: 0.1em; text-transform: uppercase; }
+.dl-user { border-bottom: 1px solid rgba(255, 255, 255, 0.09); }
+.dl-avatar { background: var(--accent); color: var(--ink); border-radius: 50%; overflow: hidden; }
+.dl-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.dl-user-name { color: #fff; }
+.dl-user-email { color: rgba(255, 255, 255, 0.6); }
+.dl-skel { background: rgba(255, 255, 255, 0.1); }
+.dl-nav { padding: 16px 12px; }
+.dl-nav a, .dl-nav button {
+  display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 14px; border: 0; border-radius: 12px; background: transparent;
+  color: rgba(255, 255, 255, 0.76); font: 500 15px Inter, sans-serif; text-align: left; text-decoration: none; cursor: pointer;
+  transition: background 0.2s, color 0.2s, transform 0.25s var(--ease);
+}
+.dl-nav button svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.dl-nav a:hover, .dl-nav button:hover { background: rgba(255, 255, 255, 0.08); color: #fff; transform: translateX(2px); }
+.dl-nav a[aria-current="page"], .dl-nav button.active, .dl-nav button[aria-current="page"] { background: rgba(235, 224, 208, 0.14); color: #fff; box-shadow: inset 3px 0 0 var(--accent); }
+.dl-nav a[aria-current="page"] svg, .dl-nav button.active svg { color: var(--accent); }
+.dl-nav .dl-count { background: var(--accent); color: var(--ink); }
+.dl-nav a[aria-current="page"] .dl-count { background: var(--accent); color: var(--ink); }
+.dl-sidebar-foot { border-top: 1px solid rgba(255, 255, 255, 0.09); }
+.dl-logout { background: rgba(255, 255, 255, 0.08); color: #fff; border-radius: 999px; padding: 12px; transition: background 0.2s; }
+.dl-logout:hover { background: rgba(255, 255, 255, 0.16); }
+
+/* ---------- Top bar + headings ---------- */
+.dl-topbar { background: rgba(247, 245, 238, 0.88); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+.dl-viewsite { border-radius: 999px; padding: 8px 16px; border: 1.5px solid var(--line); background: #fff; transition: all 0.2s; }
+.dl-viewsite:hover { border-color: var(--green); color: var(--green); background: #fff; }
+.dl-burger { border-radius: 12px; }
+.dl-eyebrow { display: inline-flex !important; align-items: center; gap: 10px; color: var(--green); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; }
+.dl-eyebrow::before { content: ""; width: 24px; height: 2px; background: currentColor; border-radius: 2px; }
+.dl-app .dl-title { font-family: var(--display) !important; font-weight: 700 !important; font-size: clamp(1.8rem, 3vw, 2.4rem) !important; letter-spacing: -0.015em; }
+.dl-app .dl-card-head h2, .dl-app .dl-card h2, .dl-app .admin-panel > h2 { font-family: var(--display) !important; font-weight: 700 !important; letter-spacing: -0.01em; }
+.dl-app .dl-stat h2 { font-family: var(--display) !important; font-weight: 600 !important; }
+.dl-card, .dl-stat, .admin-panel { border-radius: var(--radius); border-color: var(--line); }
+.dl-card, .dl-stat { transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease); }
+.dl-stat:hover { transform: translateY(-3px); box-shadow: 0 14px 30px -18px rgba(4, 37, 26, 0.3); }
+.dl-app .dl-stat.is-approved h2 { color: var(--green) !important; }
+
+/* ---------- Page entrance ---------- */
+@keyframes app-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.dl-content > section:not([hidden]), .dl-content > .admin-panel.active { animation: app-rise 0.55s var(--ease) both; }
+.dl-stats .dl-stat { animation: app-rise 0.6s var(--ease) both; }
+.dl-stats .dl-stat:nth-child(2) { animation-delay: 0.05s; }
+.dl-stats .dl-stat:nth-child(3) { animation-delay: 0.1s; }
+.dl-stats .dl-stat:nth-child(4) { animation-delay: 0.15s; }
+.dl-stats .dl-stat:nth-child(5) { animation-delay: 0.2s; }
+.dl-stats .dl-stat:nth-child(6) { animation-delay: 0.25s; }
+@media (prefers-reduced-motion: reduce) { .dl-app * { animation: none !important; transition: none !important; } }
+
+/* ---------- Buttons (pill, same as public site) ---------- */
+.dl-app .button, .dl-app .member-item button, .dl-app .dash-form button {
+  border-radius: 999px; border-color: var(--green); background: var(--green); font-weight: 600;
+  transition: transform 0.25s var(--ease), background 0.2s, border-color 0.2s, box-shadow 0.25s var(--ease);
+}
+.dl-app .button:hover, .dl-app .member-item button:hover, .dl-app .dash-form button:hover { background: var(--green-dark); border-color: var(--green-dark); transform: translateY(-1px); box-shadow: 0 8px 18px -10px rgba(3, 48, 33, 0.8); }
+.dl-app .button.secondary, .dl-app .member-item button.secondary { background: #fff; border: 1.5px solid var(--line); color: var(--ink); box-shadow: none; }
+.dl-app .button.secondary:hover { background: #fff; border-color: var(--green); color: var(--green); }
+.dl-app .button.mini { padding: 6px 13px; font-size: 13px; }
+.dl-app .button.gold { background: var(--accent); border-color: var(--accent); color: var(--ink); }
+.dl-app .button.danger, .dl-app .button.dl-danger { background: #fff; border: 1.5px solid #efc4bf; color: #b42318; }
+.dl-app .button.danger:hover, .dl-app .button.dl-danger:hover { background: #fdecea; border-color: #e6a8a1; color: #b42318; }
+
+/* ---------- Member cards ---------- */
+.dl-app .member-item { border-radius: var(--radius); border-color: var(--line); transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease), border-color 0.2s; }
+.dl-app .member-item:hover { transform: translateY(-3px); border-color: #cdbfa8; box-shadow: 0 16px 32px -18px rgba(4, 37, 26, 0.3); }
+.dl-app .member-item img { border-radius: 12px; }
+.dl-app .status-pill, .dl-app .member-item .badge { position: static; }
+
+/* ---------- Admin panels + tables ---------- */
+.dl-app .admin-panel { display: none; background: #fff; box-shadow: var(--shadow); padding: 24px; margin: 0 0 20px; }
+.dl-app .admin-panel.active { display: block; }
+.dl-app .admin-panel > h2 { font-size: 1.35rem; margin: 0 0 16px; }
+.dl-app .table-wrap { border: 1px solid var(--line); border-radius: 14px; background: #fff; overflow: auto; }
+.dl-app .admin-table { width: 100%; min-width: 680px; border-collapse: collapse; font-size: 14.5px; }
+.dl-app .admin-table th { position: sticky; top: 0; background: #f4eee3; color: var(--muted); font: 700 11.5px Manrope; letter-spacing: 0.08em; text-transform: uppercase; padding: 13px 14px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+.dl-app .admin-table td { padding: 14px; border-bottom: 1px solid #efece0; vertical-align: top; }
+.dl-app .admin-table tbody tr { transition: background 0.15s; }
+.dl-app .admin-table tbody tr:hover { background: #fcfbf6; }
+.dl-app .admin-table tbody tr:last-child td { border-bottom: 0; }
+.dl-app .admin-table td small { color: var(--muted); }
+.dl-app .admin-table td .button { margin: 2px 4px 2px 0; }
+.dl-app .tag { display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--green-soft); color: var(--green-dark); font: 600 12px Manrope; text-transform: capitalize; }
+.dl-app .inline-status { color: var(--muted); font-size: 14px; min-height: 1.3em; margin: 0 0 12px; }
+.dl-app .panel-intro { color: var(--muted); margin: -6px 0 16px; }
+.dl-app .panel-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.dl-app .panel-actions h2 { margin: 0; }
+
+/* ---------- Forms, inside cards and modals ---------- */
+.dl-app label { display: flex; flex-direction: column; gap: 6px; font: 600 13.5px Manrope; color: #264236; margin: 0 0 12px; }
+.dl-app input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), .dl-app select, .dl-app textarea {
+  width: 100%; border: 1.5px solid var(--line); border-radius: 12px; padding: 11px 14px; background: #fff; color: var(--ink); font: 400 15px Inter;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.dl-app input:focus, .dl-app select:focus, .dl-app textarea:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 4px rgba(3, 48, 33, 0.12); }
+.dl-app .upload-field small { font-weight: 400; color: var(--muted); }
+
+/* ---------- Modals ---------- */
+.dl-app .modal { background: rgba(2, 36, 24, 0.55); backdrop-filter: blur(3px); }
+.dl-app .modal.open .modal-content { animation: app-rise 0.35s var(--ease) both; }
+.dl-app .modal-content { border-radius: 22px; padding: 28px; max-width: 680px; box-shadow: 0 40px 80px -30px rgba(2, 36, 24, 0.5); }
+.dl-app .modal-content h3 { font: 600 1.4rem var(--display); margin: 0 0 18px; }
+.dl-app .modal-content form h3 { font-size: 1.05rem; grid-column: 1 / -1; margin: 6px 0 0; }
+.dl-app .modal .button { margin-top: 8px; }
+
+/* ---------- Pagination ---------- */
+.dl-app .pagination { display: flex; gap: 6px; justify-content: center; margin-top: 20px; flex-wrap: wrap; }
+.dl-app .pagination-btn { min-width: 38px; height: 38px; padding: 0 12px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; font: 600 13.5px Manrope; cursor: pointer; color: var(--ink); }
+.dl-app .pagination-btn.active { background: var(--green); border-color: var(--green); color: #fff; }
+.dl-app .pagination-btn[disabled] { opacity: 0.4; cursor: not-allowed; }
+
+/* ---------- Toasts ---------- */
+.dl-toast { border-radius: 999px; background: var(--forest); }
+
+/* ---------- Mobile shell ---------- */
+@media (max-width: 860px) {
+  .dl-app .admin-panel { padding: 16px; }
+  .dl-app .modal-content { padding: 20px; }
+  .dl-app .modal { padding: 10px; }
+}

@@ -1,102 +1,122 @@
-# LandLink — Supabase-powered release
+﻿# LandLink
 
-This release removes seeded demo users, hard-coded admin login, and localStorage-based account/listing management. It uses Supabase Auth, Postgres with Row Level Security, and Supabase Storage. The public website reads the same approved listing rows that members submit from their dashboard.
+Land lease, rental and sales marketplace for Davao City. Static HTML/CSS/JS front end on Supabase (Auth, Postgres with Row Level Security, Storage). Deploys to GitHub Pages or any static host.
 
-## 1. Create and connect Supabase
-1. Create a project at https://supabase.com/.
-2. In **Project Settings → API**, copy the Project URL and **anon/public** key.
-3. Paste them into `assets/config.js`. Do not use a `service_role` key in browser code.
-4. Open **SQL Editor**, paste and run `supabase/schema.sql`.
-5. In Authentication → URL Configuration, set your deployed site URL and add redirect URLs for your GitHub Pages/custom domain. Enable email confirmation if desired.
+## Project structure
 
-## 2. Create the first administrator
-1. Register through `signup.html` using the email that should own the admin account.
-2. Verify the email if email confirmation is enabled.
-3. In Supabase SQL Editor run (replace the email):
-   ```sql
-   update public.profiles
-   set role='admin', account_status='approved'
-   where email='your-admin-email@example.com';
-   ```
-4. Log in at `login.html`. Admin accounts are routed to `admin.html`. Never share an admin password or use a fixed public admin password.
+```
+LandLink_V2/
+├─ index.html              Public homepage (listings, agents, detail drawer)
+├─ about.html  contact.html  inquiry.html  reply.html
+├─ login.html  signup.html  forgot-password.html  reset-password.html
+├─ dashboard.html          Member dashboard (own listings, documents, inquiries)
+├─ agent.html              Agent portal (assigned properties, inquiries, own profile)
+├─ messages.html           Clients: my inquiries and replies
+├─ reply.html              Two-way conversation page (popup or full page)
+├─ admin.html              Admin: users, listings, agents, inquiries
+├─ profile.html            Legacy standalone profile page (not linked; the dashboard has a Profile view)
+├─ assets/
+│  ├─ css/
+│  │  ├─ base.css          Shared legacy components (forms, tables, modals)
+│  │  ├─ site.css          Public-site design system (tokens, header, hero, cards, motion)
+│  │  ├─ responsive.css    Responsive rules for dashboard/admin/profile
+│  │  ├─ dashboard.css     App-shell components (sidebar, cards, stats, lists)
+│  │  ├─ admin.css         Admin tables and modals (base)
+│  │  ├─ app.css           ONE theme for dashboard, admin and agent portal
+│  │  └─ chat.css          Conversation page + messages list
+│  └─ js/
+│     ├─ core/
+│     │  ├─ config.js      Supabase URL + anon key (edit this)
+│     │  ├─ backend.js     Supabase client + shared helpers
+│     │  ├─ layout.js      Shared header/footer, auth-aware nav (public pages)
+│     │  ├─ shell.js       App shell: drawer, user chip, toasts, view routing (admin, agent)
+│     │  └─ ui.js          Scroll reveal, count-up, toast
+│     └─ pages/            One script per page (home, admin, dashboard, login, inquiry, chat…)
+├─ supabase/
+│  ├─ migrations/          Run in numeric order
+│  └─ promote_admin.sql    Promote a registered user to admin
+└─ docs/README.md          Original setup notes
+```
 
-## 3. Publish on GitHub Pages
-Upload the contents of the `LandLink_System` folder to your repository root (or publish this folder as the Pages source). In GitHub, enable Pages under Settings → Pages. Configure the exact Pages URL in Supabase Auth URL Configuration. GitHub Pages is static hosting; Supabase supplies the actual authentication, database and image storage.
+## Setup
 
-## Features
-- Real email/password sign-up and sign-in via Supabase Auth.
-- New user profiles default to `pending`; an admin can approve/reject and edit profile details.
-- Approved members can submit, edit and delete their own property listings. New/edited listings are pending review.
-- Admin can approve/reject/edit/delete listings and view/delete inquiries.
-- Public homepage reads approved listings from the shared database. Sale, lease and rent-specific details are saved in `listings.details` JSONB and displayed on property detail views.
-- Property images upload to the public `property-images` bucket, with uploads restricted to each member's own UUID folder.
+1. Create a Supabase project and copy the Project URL and **anon** key into `assets/js/core/config.js`. Never put a `service_role` key in browser code.
+2. In the Supabase SQL Editor run the files in `supabase/migrations/` in order:
+   1. `001_schema.sql` – profiles, listings, inquiries, policies, image bucket
+   2. `002_profile_pictures.sql` – avatar bucket
+   3. `003_property_documents.sql` – legal documents + private bucket
+   4. `004_agents.sql` – **agents** and `listings.agent_id`; also restricts public reads to *approved* listings
+   5. `005_agent_portal.sql` – `agent` role, links agents to login accounts, and RLS so agents see only their own properties and inquiries
+   6. `006_chat.sql` – two-way chat: clients can read/answer their conversation, only participants can post, sender role set by the database, status follows the conversation, Realtime on
+3. Register through `signup.html`, then run `supabase/promote_admin.sql` (edit the email first) to make that account the administrator.
+4. Set your site URL and redirect URLs in Supabase → Authentication → URL Configuration.
 
-## Security and production checklist
-- Review the SQL policies and test with separate anonymous, approved-member, pending-member and admin accounts before launch.
-- Configure Supabase Auth email templates/SMTP, password reset, allowed redirect URLs, backups, monitoring and rate limits.
-- Use HTTPS and restrict any optional Google Maps API key to your domain.
-- Never put Supabase `service_role` keys in this static frontend. Admin privileges are determined by protected profile rows and RLS.
-- Public inquiries are intentionally insert-only for visitors; only admins can read/delete them. Add CAPTCHA/abuse protection before high-traffic public launch.
-- This package is publish-ready source, but not live until your Supabase project is configured and the site is deployed.
+## Agents
 
-## Files
-- `assets/config.js` — Supabase URL and anon key
-- `supabase/schema.sql` — tables, trigger, RLS policies and image bucket
-- `login.html`, `signup.html` — real authentication
-- `dashboard.html` — member listing management
-- `admin.html` — admin approvals and management
+Every listing can be assigned a LandLink agent.
 
+- Admin → **Agents** tab: add, edit, hide or delete agents (photo, phone, email, licence, areas, languages, bio).
+- Admin → **Listings** → Add/Edit: pick the **Assigned agent**.
+- Public site: each property card shows its agent; the detail drawer has the full agent profile with call and email buttons; the homepage has an **Our agents** section.
+- Listings without an agent fall back to the LandLink Property Desk contact.
+- Only administrators can assign agents (enforced by a database trigger), so members cannot assign themselves.
 
-## LandLink V2 — Property details and sample cards
-This version includes separate property information for Sale, Lease, and Rent in the listing form. Lease min/max duration is validated so the maximum cannot be lower than the minimum. Property photos are uploaded to the Supabase `property-images` bucket and displayed on public property cards and detail views. Each property has a direct Google Maps link generated from its map URL or location/address. The public homepage shows three clearly labelled sample properties when there are no approved live listings yet. Sample data is display-only and is not inserted into the database.
+### Agent portal (`agent.html`)
 
-### Property-specific fields
-- Sale: legal status, title type, payment reference.
-- Lease: minimum and maximum duration, lease rate, rate period, payment terms, permitted land use, tenant build permission, construction type, required security deposit, advance lease.
-- Rent: monthly rental rate, rental period, allowed uses.
+1. The agent registers normally at `signup.html`.
+2. In Admin → Agents → Add/Edit, enter that person's email under **Login account email**. This links the account, sets its role to `agent` and approves it. Clearing the field (or deleting the agent) removes portal access.
+3. On login, agents are sent to `agent.html` (admins to `admin.html`, members to `dashboard.html`).
 
-Run `supabase/schema.sql` in your Supabase project. The listing-specific fields are stored in the `details` JSONB column; `image_url` stores the public Supabase Storage URL. Configure `assets/config.js` with the Supabase Project URL and public anon/publishable key before using live accounts and uploads.
+An agent sees an overview (assigned, live, pending, inquiries), their assigned properties, the inquiries on them (reply in chat, mark replied/closed), and can edit their own public profile (phone, email, bio, areas, languages, photo). Name, licence and visibility stay admin-controlled.
 
+## What the public site shows
 
-## V2.1 updates: password reset, user management, email confirmation, shared footer
+Price (with per-sqm for sales and period for leases/rent), lot area in sqm and hectares, land type, listing type, reference code, date listed, lease/rental/sale terms, approved public legal documents, an embedded map plus a Google Maps link, the assigned agent, and live counts (listings, hectares, agents, neighbourhoods). Property pages are shareable: `index.html#property=<listing id>`.
 
-### Forgot password
-The login page now has a Forgot password link. A user enters their email and Supabase sends the password-reset email. Create `reset-password.html` with a password update form before production if it is not already present in this package; configure the Supabase redirect URL to your deployed `reset-password.html`. Password reset necessarily uses an email link; this is separate from registration verification.
+Until the database has approved listings, three clearly labelled **sample** listings and agents are shown. They are display-only and never written to the database.
 
-### Disable registration email verification
-In Supabase Dashboard, open Authentication → Providers → Email and turn OFF **Confirm email** (wording may appear as Email confirmations). Save. New registrations can then sign in immediately, but their `profiles.account_status` remains `pending` until an administrator approves them. Do not disable email delivery for password resets.
+## Local preview
 
-### Admin user management
-Run the updated complete `supabase/schema.sql` in SQL Editor. The Users table now has Approve, Reject, Edit, and Delete actions. Delete calls the administrator-only `admin_delete_user` database function, which deletes the Supabase Auth user; the profile and owned listings cascade. Admin accounts are protected from deletion in this interface.
+```powershell
+python -m http.server 8000
+```
 
-### Footer
-The same public-site footer is included on the homepage, About, Contact, Login, Sign Up, Member Dashboard, and Admin pages.
+Then open http://localhost:8000/index.html (serve over HTTP; opening files directly breaks Supabase and relative assets).
 
-### Existing database upgrade
-If you already ran an earlier schema, run the updated schema file again in Supabase SQL Editor so the `admin_delete_user(uuid)` function is installed. Existing policies/tables are designed to be safely re-applied where the schema uses `if not exists` and drop/recreate policy statements.
+## Security notes
 
+- Row Level Security is the real access control. Test with anonymous, pending, approved and admin accounts before launch.
+- Do not keep real credentials in this repository or its docs. Use a strong, unique admin password and change any password that was ever written into a README.
+- Add CAPTCHA or rate limiting before a high-traffic public launch (public inquiries are insert-only).
 
-## Fixed LandLink administrator account setup
+## Chat
 
-The project cannot create a Supabase Auth account from a static website package. Create the account once through the normal registration page, then promote that exact account to administrator.
+- **Clients** send an inquiry, then follow it at `messages.html` (also linked in the header when signed in) and reply in the same conversation.
+- **Staff** (administrator, listing owner, assigned agent) answer from their dashboard. Conversations open in a popup or a full page.
+- Live updates via Supabase Realtime with a polling fallback, de-duplicated messages, send with retry, day separators, an unread "new messages" pill, quick replies for staff, close/reopen, and an offline banner.
+- Status follows the conversation automatically: a staff reply marks it *replied*; a client follow-up marks it *new* again.
+- Security: only the client, the owner, the assigned agent or an admin can post; the `sender` role is set by a database trigger so it can't be spoofed. This also closes a gap where any signed-in user could post into any conversation.
 
-**Requested administrator login**
-- Email: `miketancontian2nd@gmail.com`
-- Password: `mike12345`
+## Brand assets (`assets/img/`)
 
-### Create and activate the administrator
-1. In Supabase Authentication settings, turn OFF **Confirm email** if you want no registration confirmation email.
-2. Open the deployed LandLink `signup.html` page (or run the site locally through a local web server).
-3. Register using the email and password above. Use the requested full name and any required profile fields.
-4. In Supabase SQL Editor, run:
-   ```sql
-   update public.profiles
-   set role = 'admin', account_status = 'approved'
-   where lower(email) = lower('miketancontian2nd@gmail.com');
-   ```
-5. Confirm one row was updated. Then sign out and sign in at `login.html` using the same email and password.
-6. Open `admin.html`.
+The official logo is vector. It was rebuilt from the supplied PNG: the mark is traced and the ring is exact geometry (true circular arcs), and the wordmark is typeset as Montserrat outlines (ExtraBold "LAND", Medium "LINK"). The original raster is kept in `assets/img/source/logo-original.png`.
 
-If the SQL updates zero rows, the account has not yet been registered in this Supabase project, or the email differs. Register first and retry. Do not insert directly into `auth.users` using SQL.
+| File | Use |
+| --- | --- |
+| `logo-stacked.svg` / `.png` | Primary logo (mark above wordmark): print, documents, large placements. PNG is 1200 px, transparent. |
+| `logo-horizontal.svg` / `.png` | Header, email, slides. Used in the site header. |
+| `logo-mark.svg` | Mark only: avatars, login cards, small spaces. |
+| `*-light.svg` | Same logos recoloured for dark green backgrounds (sidebars, footer, hero). |
+| `favicon.svg`, `favicon-32.png`, `/favicon.ico` | Browser tab icons. |
+| `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` | Home-screen / PWA icons, referenced by `site.webmanifest`. |
+| `og-image.svg` / `.png` | 1200×630 social sharing card. |
 
-**Security:** `mike12345` is a weak password. Use it only for initial setup, then immediately change it to a unique, strong password. Do not publish credentials in a public README or share them with other users. The admin role is granted by the protected database profile row, not by the email address alone.
+Logo colours: green `#113A28`, tan `#B29A77`. Light variant: beige `#EBE0D0` and tan `#C9B48A`. Keep clear space around the logo of at least the height of the arrow tip, and do not stretch or recolour it.
+
+After you deploy, change `og:image` in `index.html` to the absolute URL of `og-image.png` (social networks require a full URL).
+## Design tokens
+
+- **Palette:** forest green `#033021` (hero, sidebars, primary buttons) and beige `#EBE0D0` (highlights, badges, chips), with tints and shades of those two hues: `#022418` (deep green hover/footer), `#1D6B4F` (mid green), `#F6F0E5` (page), `#E2D7C4` (hairlines). Red/amber stay as error/pending status colors.
+- **Fonts:** Plus Jakarta Sans (headings), Inter (body text), Manrope (buttons, nav, labels, tabs).
+- Tokens live at the top of `assets/css/site.css` (public site), `assets/css/app.css` (dashboards) and `assets/css/chat.css` (chat). Change them there.
+

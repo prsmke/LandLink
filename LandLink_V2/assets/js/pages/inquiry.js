@@ -3,10 +3,10 @@
  * Saves to the `inquiries` table so they appear in the admin inquiries panel
  * and on the owner's dashboard.
  *
- * Depends on: assets/backend.js (window.sb, window.llReady, window.llEscape)
+ * Depends on: assets/js/core/backend.js (window.sb, window.llReady, window.llEscape)
  *
  * Usage:
- *   <script src="assets/inquiry.js"></script>
+ *   <script src="assets/js/pages/inquiry.js"></script>
  *   <form id="inquiry-form"> ... </form>
  *
  * Optional query params (on the page URL):
@@ -76,6 +76,7 @@
     if (!window.sb) throw new Error("Service not available. Please try again later.");
 
     const payload = {
+      id: crypto.randomUUID(), // known up front so we can link to the conversation without reading the row back
       name: values.name.trim(),
       email: values.email.trim(),
       phone: values.phone ? values.phone.trim() : null,
@@ -85,14 +86,9 @@
       status: "new",
     };
 
-    const { data, error } = await window.sb
-      .from("inquiries")
-      .insert(payload)
-      .select()
-      .single();
-
+    const { error } = await window.sb.from("inquiries").insert(payload);
     if (error) throw error;
-    return data;
+    return payload;
   }
 
   /**
@@ -148,7 +144,7 @@
       const formData = new FormData(form);
 
       try {
-        await submitInquiry({
+        const row = await submitInquiry({
           name: formData.get("name"),
           email: formData.get("email"),
           phone: formData.get("phone"),
@@ -161,6 +157,17 @@
         if (statusEl) {
           statusEl.textContent = "Thanks! Your inquiry has been sent. The property owner and our team will review it shortly.";
           statusEl.setAttribute("role", "alert");
+          // Signed-in senders can follow the conversation and read replies.
+          try {
+            const { data: u } = await window.sb.auth.getUser();
+            if (u && u.user) {
+              const a = document.createElement("a");
+              a.href = "reply.html?inquiry_id=" + encodeURIComponent(row.id);
+              a.textContent = "Open the conversation";
+              a.style.cssText = "display:block;margin-top:8px;font-weight:700;text-decoration:underline";
+              statusEl.appendChild(a);
+            }
+          } catch (_) {}
         }
         form.reset();
       } catch (err) {

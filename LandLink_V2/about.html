@@ -3,76 +3,56 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>About LandLink</title>
-    <link rel="stylesheet" href="assets/style.css" />
-    <link rel="stylesheet" href="assets/responsive.css" />
+    <title>About | LandLink</title>
+    <meta name="description" content="LandLink connects landowners with buyers and tenants in Davao City, with reviewed documents and a named agent on every listing." />
+    <link rel="stylesheet" href="assets/css/base.css" />
+    <link rel="stylesheet" href="assets/css/site.css" />
+    <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="alternate icon" href="favicon.ico" sizes="48x48" />
+    <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" />
+    <link rel="manifest" href="site.webmanifest" />
+    <meta name="theme-color" content="#033021" />
   </head>
   <body>
-    <header class="topbar">
-      <a class="brand" href="index.html">Land<span>Link</span></a
-      ><button class="menu-toggle" onclick="toggleMobileNav()">
-        <svg viewBox="0 0 24 24">
-          <line x1="3" y1="7" x2="21" y2="7" />
-          <line x1="3" y1="12" x2="21" y2="12" />
-          <line x1="3" y1="17" x2="21" y2="17" />
+    <div data-ll-header></div>
+    <main>
+      <section class="page-hero">
+        <svg class="hero-contours" viewBox="0 0 800 800" aria-hidden="true">
+          <g>
+            <path d="M400 120C520 100 650 170 690 290C735 420 660 560 540 640C430 715 280 700 190 600C100 500 105 340 190 240C240 180 320 130 400 120Z" transform="translate(400 400) scale(.4) translate(-400 -400)" />
+            <path d="M400 120C520 100 650 170 690 290C735 420 660 560 540 640C430 715 280 700 190 600C100 500 105 340 190 240C240 180 320 130 400 120Z" transform="translate(400 400) scale(.7) translate(-400 -400)" />
+            <path d="M400 120C520 100 650 170 690 290C735 420 660 560 540 640C430 715 280 700 190 600C100 500 105 340 190 240C240 180 320 130 400 120Z" transform="translate(400 400) scale(1) translate(-400 -400)" />
+            <path d="M400 120C520 100 650 170 690 290C735 420 660 560 540 640C430 715 280 700 190 600C100 500 105 340 190 240C240 180 320 130 400 120Z" transform="translate(400 400) scale(1.3) translate(-400 -400)" />
+          </g>
         </svg>
-      </button>
-      <nav>
-        <a href="index.html">Home</a><a href="about.html">About Us</a
-        ><a href="contact.html">Contact</a><a href="login.html">Login</a
-        ><a class="button small" href="signup.html">Sign Up</a>
-      </nav>
-    </header>
-    <main class="simple-page container">
-      <span class="eyebrow green">ABOUT LANDLINK</span>
-      <h1>Making land transactions simple, safe, and transparent.</h1>
-      <div class="simple-card">
-        <h2>Who We Are</h2>
-        <p>
-          LandLink is a web-based platform designed to connect landowners with
-          buyers and tenants. It brings land listings and inquiries together in
-          one organized place.
-        </p>
-        <h2>Our Mission</h2>
-        <p>
-          To make land leasing, renting, and selling more accessible and
-          transparent for people in Davao City.
-        </p>
-        <h2>Our Vision</h2>
-        <p>
-          A trusted digital marketplace where people can discover land
-          opportunities and connect with property owners.
-        </p>
-      </div>
+        <div class="container">
+          <span class="eyebrow on-dark">About LandLink</span>
+          <h1>Land deals should be simple, safe and out in the open.</h1>
+          <p>We connect landowners with buyers and tenants across Davao City, and put the paperwork and a real person in front of every listing.</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <div class="simple-card" data-reveal>
+            <h2>Who we are</h2>
+            <p>LandLink is a web-based marketplace for land sales, leases and rentals. Owners list their property with the details a buyer actually needs: lot size, terms, a map location and supporting legal documents.</p>
+            <h2>Our mission</h2>
+            <p>To make leasing, renting and selling land in Davao City more accessible and transparent.</p>
+            <h2>Our vision</h2>
+            <p>A trusted digital marketplace where people discover land opportunities and deal directly with accountable owners and agents.</p>
+          </div>
+          <div class="values">
+            <div class="value" data-reveal data-delay="0"><h3>Documents first</h3><p>Owners upload titles, tax declarations and surveys. LandLink reviews each one before it is shown publicly.</p></div>
+            <div class="value" data-reveal data-delay="120"><h3>A named agent</h3><p>Every property is assigned an agent you can call or email, so you are never talking to a form.</p></div>
+            <div class="value" data-reveal data-delay="240"><h3>Local by design</h3><p>Listings are pinned on the map and organised around Davao City neighbourhoods.</p></div>
+          </div>
+        </div>
+      </section>
     </main>
-    <footer class="footer">
-      <div class="container footer-grid">
-        <div>
-          <a class="brand light" href="index.html">Land<span>Link</span></a>
-          <p>
-            A web-based land lease, rental, and sales platform for Davao City.
-          </p>
-        </div>
-        <div>
-          <h4>Quick Links</h4>
-          <a href="index.html">Home</a><a href="about.html">About Us</a
-          ><a href="contact.html">Contact</a>
-        </div>
-        <div>
-          <h4>Contact</h4>
-          <p>
-            Phone: +63 912 345 6789<br />Email: info@landlink.com<br />Davao
-            City, Philippines
-          </p>
-        </div>
-      </div>
-      <div class="copyright">© 2026 LandLink. All rights reserved.</div>
-    </footer>
-    <script>
-      function toggleMobileNav() {
-        const nav = document.querySelector("nav");
-        nav.classList.toggle("open");
-      }
-    </script>
+    <div data-ll-footer></div>
+    <script src="assets/js/core/layout.js"></script>
+    <script src="assets/js/core/ui.js"></script>
   </body>
 </html>

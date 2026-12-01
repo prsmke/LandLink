@@ -4,27 +4,18 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Make an Inquiry | LandLink</title>
-    <link rel="stylesheet" href="assets/style.css" />
-    <link rel="stylesheet" href="assets/responsive.css" />
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+    <link rel="stylesheet" href="assets/css/base.css" />
+    <link rel="stylesheet" href="assets/css/site.css" />
+        <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+    <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="alternate icon" href="favicon.ico" sizes="48x48" />
+    <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" />
+    <link rel="manifest" href="site.webmanifest" />
+    <meta name="theme-color" content="#033021" />
   </head>
   <body>
-    <header class="topbar">
-      <a class="brand" href="index.html">Land<span>Link</span></a
-      ><button class="menu-toggle" onclick="toggleMobileNav()">
-        <svg viewBox="0 0 24 24">
-          <line x1="3" y1="7" x2="21" y2="7" />
-          <line x1="3" y1="12" x2="21" y2="12" />
-          <line x1="3" y1="17" x2="21" y2="17" />
-        </svg>
-      </button>
-      <nav>
-        <a href="index.html">Home</a
-        ><a href="about.html">About Us</a
-        ><a href="contact.html">Contact</a
-        ><a href="login.html">Login</a>
-      </nav>
-    </header>
+    <div data-ll-header></div>
 
     <main class="admin-login-wrap">
       <form class="admin-login card" id="inquiry-form" novalidate>
@@ -63,34 +54,15 @@
       </form>
     </main>
 
-    <footer class="footer">
-      <div class="container footer-grid">
-        <div>
-          <a class="brand light" href="index.html">Land<span>Link</span></a>
-          <p>A web-based land lease, rental, and sales platform for Davao City.</p>
-        </div>
-        <div>
-          <h4>Quick Links</h4>
-          <a href="index.html">Home</a><a href="about.html">About Us</a
-          ><a href="contact.html">Contact</a>
-        </div>
-        <div>
-          <h4>Contact</h4>
-          <p>Phone: +63 912 345 6789<br />Email: info@landlink.com<br />Davao City, Philippines</p>
-        </div>
-      </div>
-      <div class="copyright">© 2026 LandLink. All rights reserved.</div>
-    </footer>
+    <div data-ll-footer></div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-    <script src="assets/config.js" defer></script>
-    <script src="assets/backend.js" defer></script>
-    <script src="assets/inquiry.js" defer></script>
+    <script src="assets/js/core/config.js" defer></script>
+    <script src="assets/js/core/backend.js" defer></script>
+    <script src="assets/js/pages/inquiry.js" defer></script>
     <script>
-      function toggleMobileNav() {
-        const nav = document.querySelector("nav");
-        nav.classList.toggle("open");
-      }
     </script>
-  </body>
+    <script src="assets/js/core/layout.js"></script>
+  <script src="assets/js/core/ui.js"></script>
+</body>
 </html>

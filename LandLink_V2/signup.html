@@ -4,25 +4,20 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Sign Up | LandLink</title>
-    <link rel="stylesheet" href="assets/style.css" />
+    <link rel="stylesheet" href="assets/css/base.css" />
+    <link rel="stylesheet" href="assets/css/site.css" />
+    <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="alternate icon" href="favicon.ico" sizes="48x48" />
+    <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" />
+    <link rel="manifest" href="site.webmanifest" />
+    <meta name="theme-color" content="#033021" />
   </head>
   <body>
-    <header class="topbar">
-      <a class="brand" href="index.html">Land<span>Link</span></a>
-      <button class="menu-toggle" onclick="toggleMobileNav()">
-        <svg viewBox="0 0 24 24">
-          <line x1="3" y1="7" x2="21" y2="7" />
-          <line x1="3" y1="12" x2="21" y2="12" />
-          <line x1="3" y1="17" x2="21" y2="17" />
-        </svg>
-      </button>
-      <nav>
-        <a href="index.html">Home</a>
-        <a href="login.html">Login</a>
-      </nav>
-    </header>
+    <div data-ll-header></div>
     <main class="admin-login-wrap">
       <form class="admin-login card" id="signup-form">
+        <img class="auth-logo" src="assets/img/logo-mark.svg" alt="LandLink" />
         <span class="eyebrow green">JOIN LANDLINK</span>
         <h1>Create an account</h1>
         <label>Full name<input name="full_name" required /></label>
@@ -78,8 +73,8 @@
       </form>
     </main>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="assets/config.js"></script>
-    <script src="assets/backend.js"></script>
+    <script src="assets/js/core/config.js"></script>
+    <script src="assets/js/core/backend.js"></script>
     <script>
       document
         .querySelector("#signup-form")
@@ -108,35 +103,9 @@
             "Account created. You can sign in now, but administrator approval is required before using member features.";
           e.currentTarget.reset();
         });
-      function toggleMobileNav() {
-        const nav = document.querySelector("nav");
-        nav.classList.toggle("open");
-      }
     </script>
-    <footer class="footer">
-      <div class="container footer-grid">
-        <div>
-          <a class="brand light" href="index.html">Land<span>Link</span></a>
-          <p>
-            A web-based land lease, rental, and sales platform for Davao City.
-          </p>
-        </div>
-        <div>
-          <h4>Quick Links</h4>
-          <a href="index.html">Home</a>
-          <a href="about.html">About Us</a>
-          <a href="contact.html">Contact</a>
-        </div>
-        <div>
-          <h4>Contact</h4>
-          <p>
-            Phone: +63 912 345 6789<br />
-            Email: info@landlink.com<br />
-            Davao City, Philippines
-          </p>
-        </div>
-      </div>
-      <div class="copyright">© 2026 LandLink. All rights reserved.</div>
-    </footer>
-  </body>
+    <div data-ll-footer></div>
+    <script src="assets/js/core/layout.js"></script>
+  <script src="assets/js/core/ui.js"></script>
+</body>
 </html>

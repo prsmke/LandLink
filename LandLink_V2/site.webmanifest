@@ -1,0 +1,15 @@
+{
+  "name": "LandLink",
+  "short_name": "LandLink",
+  "description": "Land for sale, lease and rent in Davao City",
+  "start_url": "index.html",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#f6f0e5",
+  "theme_color": "#033021",
+  "icons": [
+    { "src": "assets/img/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/img/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -4,202 +4,71 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>LandLink Admin</title>
-    <link rel="stylesheet" href="assets/style.css" />
-    <link rel="stylesheet" href="assets/responsive.css" />
-    <style>
-      .admin-panel {
-        background: #fff;
-        border: 1px solid #e1e8e3;
-        border-radius: 14px;
-        padding: 18px;
-        margin: 18px 0;
-      }
-      .admin-tabs {
-        display: flex;
-        gap: 8px;
-        flex-wrap: wrap;
-        margin: 22px 0;
-      }
-      .admin-tabs button {
-        padding: 10px 16px;
-        border: 1px solid #dce5df;
-        border-radius: 9px;
-        background: white;
-        cursor: pointer;
-      }
-      .admin-tabs button.active {
-        background: #176b3d;
-        color: #fff;
-      }
-      .admin-table {
-        width: 100%;
-        border-collapse: collapse;
-      }
-      .admin-table th,
-      .admin-table td {
-        padding: 12px;
-        border-bottom: 1px solid #e7ece8;
-        text-align: left;
-        vertical-align: top;
-      }
-      .admin-table button {
-        margin: 3px;
-      }
-      .panel {
-        display: none;
-      }
-      .panel.active {
-        display: block;
-      }
-      .table-wrap {
-        overflow: auto;
-      }
-      .mini {
-        padding: 7px 10px;
-        font-size: 13px;
-      }
-      .edit-box {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-        gap: 10px;
-      }
-      .edit-box input,
-      .edit-box select {
-        padding: 9px;
-        border: 1px solid #ccd8d0;
-        border-radius: 8px;
-      }
-      .tag {
-        padding: 4px 8px;
-        background: #edf5ef;
-        border-radius: 20px;
-        font-size: 12px;
-      }
-    </style>
-    <style>
-      .modal {
-        display: none;
-        position: fixed;
-        inset: 0;
-        background: rgba(0, 0, 0, 0.5);
-        z-index: 1000;
-        padding: 20px;
-        overflow-y: auto;
-      }
-      .modal.open {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-      .modal-content {
-        background: #fff;
-        border-radius: 12px;
-        padding: 24px;
-        max-width: 600px;
-        width: 100%;
-        max-height: 90vh;
-        overflow-y: auto;
-      }
-      .modal .button {
-        margin-top: 12px;
-      }
-      .stats-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-        gap: 12px;
-      }
-
-      .table-wrap {
-        width: 100%;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-      }
-
-      .admin-table {
-        min-width: 640px;
-      }
-
-      #add-listing-form,
-      #edit-listing-form,
-      #edit-user-form {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-        gap: 12px;
-      }
-
-      #add-listing-form .wide,
-      #edit-listing-form .wide,
-      #add-extras,
-      #edit-extras {
-        grid-column: 1 / -1;
-      }
-
-      @media (max-width: 600px) {
-        .admin-panel {
-          padding: 14px;
-        }
-        .admin-tabs button {
-          flex: 1 1 auto;
-          text-align: center;
-        }
-        .modal {
-          padding: 10px;
-        }
-        .modal-content {
-          padding: 16px;
-        }
-      }
-    </style>
+    <link rel="stylesheet" href="assets/css/base.css" />
+    <link rel="stylesheet" href="assets/css/dashboard.css" />
+    <link rel="stylesheet" href="assets/css/admin.css" />
+    <link rel="stylesheet" href="assets/css/app.css" />
+    <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="alternate icon" href="favicon.ico" sizes="48x48" />
+    <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" />
+    <link rel="manifest" href="site.webmanifest" />
+    <meta name="theme-color" content="#033021" />
   </head>
-  <body>
-    <header class="topbar">
-      <a class="brand" href="index.html"
-        >Land<span>Link</span><small> ADMIN</small></a
-      ><button class="menu-toggle" onclick="toggleMobileNav()">
-        <svg viewBox="0 0 24 24">
-          <line x1="3" y1="7" x2="21" y2="7" />
-          <line x1="3" y1="12" x2="21" y2="12" />
-          <line x1="3" y1="17" x2="21" y2="17" />
-        </svg>
-      </button>
-      <nav>
-        <a href="index.html">View Website</a
-        ><button class="button secondary" onclick="llLogout()">Log out</button>
-      </nav>
-    </header>
-    <main class="container simple-page">
-      <span class="eyebrow green">CONTROL CENTER</span>
-      <div class="section-heading">
-        <div>
-          <h1>Administrator Dashboard</h1>
-          <p>Manage members, listings and inquiries.</p>
+  <body class="dl-body">
+    <div class="dl-app" id="dl-app">
+      <aside class="dl-sidebar" id="dl-sidebar" aria-label="Admin navigation">
+        <div class="dl-brand">
+          <a class="dl-logo" href="index.html" aria-label="LandLink home"><img src="assets/img/logo-horizontal-light.svg" alt="LandLink" width="152" height="36" /></a>
+          <small>Administrator</small>
         </div>
+        <div class="dl-user" id="dl-user" data-auto data-role-label="Administrator"></div>
+        <div class="dl-nav" role="navigation" aria-label="Admin sections">
+          <button type="button" class="active" data-panel="users">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-5.5 6.5-5.5s6.5 1.9 6.5 5.5"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14.8c2 .6 3.5 2.2 3.5 5.2"/></svg>
+            Users
+          </button>
+          <button type="button" data-panel="listings">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/></svg>
+            Listings
+          </button>
+          <button type="button" data-panel="agents">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/><path d="M9.5 8h5"/></svg>
+            Agents
+          </button>
+          <button type="button" data-panel="inquiries">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>
+            Inquiries
+          </button>
+        </div>
+        <div class="dl-sidebar-foot">
+          <button class="dl-logout" type="button" onclick="llLogout()">Log out</button>
+        </div>
+      </aside>
+      <div class="dl-scrim" id="dl-scrim"></div>
+
+      <div class="dl-main-wrap">
+        <div class="dl-topbar" role="banner">
+          <button class="dl-burger" id="dl-burger" type="button" aria-label="Open menu" aria-controls="dl-sidebar" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="3" y1="7" x2="21" y2="7"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="17" x2="21" y2="17"/></svg>
+          </button>
+          <a class="dl-viewsite" href="index.html">View website</a>
+        </div>
+        <main class="dl-content" id="dl-content">
+      <div class="dl-head">
+        <span class="dl-eyebrow">Control center</span>
+        <h1 class="dl-title">Administrator dashboard</h1>
+        <p class="dl-sub">Manage members, listings, agents and inquiries.</p>
       </div>
-      <div class="stats-grid">
-        <div class="stat-card">
-          <span>Users</span><strong id="s-users">—</strong>
-        </div>
-        <div class="stat-card">
-          <span>Pending users</span><strong id="s-pusers">—</strong>
-        </div>
-        <div class="stat-card">
-          <span>Listings</span><strong id="s-listings">—</strong>
-        </div>
-        <div class="stat-card">
-          <span>Pending listings</span><strong id="s-plistings">—</strong>
-        </div>
-        <div class="stat-card">
-          <span>Inquiries</span><strong id="s-inquiries">—</strong>
-        </div>
-        <div class="stat-card">
-          <span>New inquiries</span><strong id="s-pinquiries">—</strong>
-        </div>
+      <div class="dl-stats">
+        <div class="dl-stat"><span>Users</span><h2 id="s-users">—</h2></div>
+        <div class="dl-stat is-pending"><span>Pending users</span><h2 id="s-pusers">—</h2></div>
+        <div class="dl-stat"><span>Listings</span><h2 id="s-listings">—</h2></div>
+        <div class="dl-stat is-pending"><span>Pending listings</span><h2 id="s-plistings">—</h2></div>
+        <div class="dl-stat"><span>Inquiries</span><h2 id="s-inquiries">—</h2></div>
+        <div class="dl-stat is-new"><span>New inquiries</span><h2 id="s-pinquiries">—</h2></div>
       </div>
-      <div class="admin-tabs">
-        <button class="active" data-panel="users">Users</button
-        ><button data-panel="listings">Listings</button
-        ><button data-panel="inquiries">Inquiries</button>
-      </div>
+      <p id="admin-status" class="inline-status" role="status"></p>
       <section class="admin-panel panel active" id="users">
         <h2>User Management</h2>
         <div class="table-wrap">
@@ -221,20 +90,10 @@
         </div>
       </section>
       <section class="admin-panel panel" id="listings">
-        <h2
-          style="
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-          "
-        >
-          Property Listings<span
-            style="font-size: 14px; font-weight: normal"
-          ></span
-          ><button class="button mini" onclick="openAddListingModal()">
-            + Add Listing
-          </button>
-        </h2>
+        <div class="panel-actions">
+          <h2>Property listings</h2>
+          <button class="button mini" onclick="openAddListingModal()">+ Add listing</button>
+        </div>
         <div class="table-wrap">
           <table class="admin-table">
             <thead>
@@ -243,6 +102,7 @@
                 <th>Owner</th>
                 <th>Price</th>
                 <th>Status</th>
+                <th>Documents</th>
                 <th>Actions</th>
               </tr>
             </thead>
@@ -250,6 +110,30 @@
           </table>
         </div>
         <nav class="pagination" id="admin-listings-pagination" aria-label="Admin listings pages"></nav>
+      </section>
+      <section class="admin-panel panel" id="agents">
+        <div class="panel-actions">
+          <h2>Property agents</h2>
+          <button class="button mini" onclick="openAgentModal()">+ Add agent</button>
+        </div>
+        <p class="panel-intro">
+          Agents appear on the public site and are assigned to listings. Link an agent to a registered account (by email) so they can sign in to their own agent portal.
+        </p>
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Agent</th>
+                <th>Contact</th>
+                <th>Areas</th>
+                <th>Listings</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="agents-body"></tbody>
+          </table>
+        </div>
       </section>
       <section class="admin-panel panel" id="inquiries">
         <h2>Inquiries</h2>
@@ -269,7 +153,34 @@
           </table>
         </div>
       </section>
-      <p id="admin-status" class="inline-status" role="status"></p>
+      <div id="agent-modal" class="modal">
+        <div class="modal-content">
+          <h3 id="agent-modal-title">Add Agent</h3>
+          <form id="agent-form">
+            <input type="hidden" name="id" />
+            <label>Full name<input name="full_name" required /></label>
+            <label>Title<input name="title" placeholder="e.g. Senior Land Agent" /></label>
+            <label>Phone<input name="phone" type="tel" /></label>
+            <label>Email<input name="email" type="email" /></label>
+            <label>Licence no.<input name="license_no" placeholder="PRC / REB licence" /></label>
+            <label>Languages<input name="languages" placeholder="English, Tagalog, Bisaya" /></label>
+            <label class="wide">Login account email (optional)
+              <input name="login_email" type="email" placeholder="Registered user's email to give portal access" />
+              <small style="font-weight:400;color:#5f6b60">The person must have signed up first. Linking makes the account an approved Agent; clearing it removes portal access.</small>
+            </label>
+            <label class="wide">Service areas<input name="service_areas" placeholder="Matina, Lanang, Buhangin" /></label>
+            <label class="wide">Short bio<textarea name="bio" rows="3"></textarea></label>
+            <label class="wide">Status
+              <select name="active"><option value="true">Active (visible on site)</option><option value="false">Hidden</option></select>
+            </label>
+            <label class="wide upload-field">Photo<input name="photo" type="file" accept="image/jpeg,image/png,image/webp" />
+              <small>JPG, PNG or WEBP · Maximum 8 MB. Leave empty to keep the current photo.</small></label>
+            <button class="button" type="submit">Save Agent</button>
+            <button class="button secondary" type="button" onclick="closeAgentModal()">Cancel</button>
+            <p id="agent-status" class="inline-status wide" role="status"></p>
+          </form>
+        </div>
+      </div>
       <div id="add-listing-modal" class="modal">
         <div class="modal-content">
           <h3>Add Property Listing</h3>
@@ -304,6 +215,8 @@
                 <option>Industrial</option>
                 <option>Mixed Use</option>
               </select></label
+            >
+            <label>Assigned agent<select name="agent_id" class="agent-select"><option value="">No agent (LandLink desk)</option></select></label
             >
             <div id="add-extras"></div>
             <label class="wide"
@@ -367,6 +280,8 @@
                 <option>Industrial</option>
                 <option>Mixed Use</option>
               </select></label
+            >
+            <label>Assigned agent<select name="agent_id" class="agent-select"><option value="">No agent (LandLink desk)</option></select></label
             >
             <div id="edit-extras"></div>
             <label class="wide"
@@ -435,6 +350,7 @@
             ><label
               >Role<select name="role">
                 <option value="user">Member</option>
+                <option value="agent">Agent</option>
                 <option value="admin">Administrator</option>
               </select></label
             ><label
@@ -460,38 +376,13 @@
         </div>
       </div>
     </main>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="assets/config.js"></script>
-    <script src="assets/backend.js"></script>
-    <script src="assets/admin.js"></script>
-    <footer class="footer">
-      <div class="container footer-grid">
-        <div>
-          <a class="brand light" href="index.html">Land<span>Link</span></a>
-          <p>
-            A web-based land lease, rental, and sales platform for Davao City.
-          </p>
-        </div>
-        <div>
-          <h4>Quick Links</h4>
-          <a href="index.html">Home</a><a href="about.html">About Us</a
-          ><a href="contact.html">Contact</a>
-        </div>
-        <div>
-          <h4>Contact</h4>
-          <p>
-            Phone: +63 912 345 6789<br />Email: info@landlink.com<br />Davao
-            City, Philippines
-          </p>
-        </div>
       </div>
-      <div class="copyright">© 2026 LandLink. All rights reserved.</div>
-    </footer>
-    <script>
-      function toggleMobileNav() {
-        const nav = document.querySelector("nav");
-        nav.classList.toggle("open");
-      }
-    </script>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="assets/js/core/config.js"></script>
+    <script src="assets/js/core/backend.js"></script>
+    <script src="assets/js/core/shell.js"></script>
+    <script src="assets/js/pages/admin.js"></script>
+    
   </body>
 </html>
